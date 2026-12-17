@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SmartEdu | 系統中樞</title>
-  <link rel="manifest" href="/manifest.json?v=17">
-  
+  <link rel="manifest" href="/manifest.json?v=18">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
+
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -17,24 +17,114 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <script>
-    tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Instrument Sans"', 'sans-serif'], serif: ['Fraunces', 'serif'] }, colors: { textMain: '#1A1209', textMuted: '#8C7D6B', accentTerra: '#D4654A', accentCobalt: '#3A5FC4', accentSage: '#4A8B6F', saffronBg: '#FEF4E8', accentSaffron: '#E8913A' } } } }
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Instrument Sans"', 'sans-serif'],
+            serif: ['Fraunces', 'serif']
+          },
+          colors: {
+            textMain: '#1A1209',
+            textMuted: '#8C7D6B',
+            accentTerra: '#D4654A',
+            accentCobalt: '#3A5FC4',
+            accentSage: '#4A8B6F',
+            saffronBg: '#FEF4E8',
+            accentSaffron: '#E8913A'
+          }
+        }
+      }
+    }
   </script>
   <style>
-    body { background: linear-gradient(135deg, #e8f5e9 0%, #ffe0b2 50%, #f1f8e9 100%); background-size: 200% 200%; animation: gradientBG 15s ease infinite; color: #1A1209; min-height: 100vh; overflow-x: hidden; }
-    @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-    .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 24px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.04); transition: all 0.4s; }
-    .themed-input { background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(237, 232, 224, 0.8); color: #1A1209; border-radius: 14px; transition: 0.3s; }
-    .themed-input:focus { border-color: #4A8B6F; outline: none; box-shadow: 0 0 0 3px #EDF5F1; }
-    .btn-primary { background: #1A1209; color: #FFFFFF; border-radius: 14px; transition: all 0.3s; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(26, 18, 9, 0.2); }
-    .tab-btn.active { color: #3A5FC4; background: #EDF1FB; font-weight: 700; }
-    .group-item-btn.active { background: #1A1209 !important; color: #FFFFFF !important; }
-    .fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
-    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
-    #mainContent { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; } #mainContent.ready { opacity: 1; pointer-events: auto; }
-    #reader { width: 100%; border: none !important; border-radius: 24px; overflow: hidden; background: #000; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+    body {
+      background: linear-gradient(135deg, #e8f5e9 0%, #ffe0b2 50%, #f1f8e9 100%);
+      background-size: 200% 200%;
+      animation: gradientBG 15s ease infinite;
+      color: #1A1209;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.04);
+      transition: all 0.4s;
+    }
+    .themed-input {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(237, 232, 224, 0.8);
+      color: #1A1209;
+      border-radius: 14px;
+      transition: 0.3s;
+    }
+    .themed-input:focus {
+      border-color: #4A8B6F;
+      outline: none;
+      box-shadow: 0 0 0 3px #EDF5F1;
+    }
+    .btn-primary {
+      background: #1A1209;
+      color: #FFFFFF;
+      border-radius: 14px;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(26, 18, 9, 0.2);
+    }
+    .tab-btn.active {
+      color: #3A5FC4;
+      background: #EDF1FB;
+      font-weight: 700;
+    }
+    .group-item-btn.active {
+      background: #1A1209 !important;
+      color: #FFFFFF !important;
+    }
+    .fade-up {
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #mainContent {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    #mainContent.ready {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #reader {
+      width: 100%;
+      border: none !important;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
     #reader__scan_region { background: #000; }
-    #reader__dashboard_section_csr button { background: #3A5FC4 !important; color: white !important; border-radius: 8px !important; padding: 8px 16px !important; border: none !important; margin: 10px !important; font-weight: bold; }
+    #reader__dashboard_section_csr button {
+      background: #3A5FC4 !important;
+      color: white !important;
+      border-radius: 8px !important;
+      padding: 8px 16px !important;
+      border: none !important;
+      margin: 10px !important;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body class="relative font-sans antialiased">
@@ -42,30 +132,207 @@
   <div id="mainContent" class="max-w-[1500px] mx-auto">
     <header class="px-8 py-10 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 fade-up">
       <div>
-        <div class="flex items-center gap-2 mb-2"><span class="bg-white/80 backdrop-blur text-accentSage px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-1.5 border border-white/50 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-accentSage animate-pulse"></span> System Online</span></div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="bg-white/80 backdrop-blur text-accentSage px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-1.5 border border-white/50 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-accentSage animate-pulse"></span> System Online
+          </span>
+        </div>
         <h1 class="font-serif italic text-4xl tracking-tight text-textMain drop-shadow-sm">Smart Education</h1>
       </div>
-      
+
       <div class="flex flex-wrap gap-2 bg-white/50 backdrop-blur p-1.5 rounded-2xl border border-white/60 shadow-sm relative z-10">
-        <button onclick="switchTab('tab-analysis')" id="btn-analysis" class="tab-btn px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide">數據分析</button>
-        <button onclick="switchTab('tab-scan')" id="btn-scan" class="tab-btn px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide">掃描核銷</button>
-        <button onclick="switchTab('tab-resource')" id="btn-resource" class="tab-btn active px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide">資源發佈</button>
-        <button onclick="switchTab('tab-student')" id="btn-student" class="tab-btn px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide">戰情名冊</button>
-        <button onclick="switchTab('tab-group')" id="btn-group" class="tab-btn px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide">身分組</button>
-        <button onclick="logout()" class="px-4 py-2.5 rounded-xl text-textMuted hover:text-accentTerra transition-colors"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+        <button onclick="switchTab('tab-analysis')" id="btn-analysis" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide">數據分析</button>
+        <button onclick="switchTab('tab-messaging')" id="btn-messaging" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide">訊息／選單</button>
+        <button onclick="switchTab('tab-scan')" id="btn-scan" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide">掃描核銷</button>
+        <button onclick="switchTab('tab-resource')" id="btn-resource" class="tab-btn active px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide">資源發佈</button>
+        <button onclick="switchTab('tab-student')" id="btn-student" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide">戰情名冊</button>
+        <button onclick="switchTab('tab-group')" id="btn-group" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide">身分組</button>
+        <button onclick="logout()" class="px-4 py-2.5 rounded-xl text-textMuted hover:text-accentTerra transition-colors">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
       </div>
     </header>
 
     <main class="px-8 pb-20">
-      
-      <!-- ================= 🏆 大數據戰情儀表板 (Data Analysis) ================= -->
+
+      <!-- ================= 訊息推播與全體選單更新專區 ================= -->
+      <div id="tab-messaging" class="hidden fade-up space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- 左側：幫所有人更新最新圖文選單 -->
+          <div class="lg:col-span-5 glass-card p-8 space-y-6">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 bg-white rounded-xl shadow-sm text-accentCobalt">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-serif italic text-2xl text-textMain">Rich Menu Sync</h2>
+                <p class="text-xs text-textMuted font-bold">幫所有已綁定學生套用最新圖文選單</p>
+              </div>
+            </div>
+
+            <div class="bg-white/60 border border-white rounded-2xl p-4 text-xs text-textMuted space-y-1.5">
+              <p class="font-bold text-textMain">目前可批次更新對象：</p>
+              <p>已綁定 LINE 的學生人數：<span id="boundStudentCountText" class="font-mono font-bold text-accentCobalt">0</span> 人</p>
+              <p class="text-[11px]">會將指定的 <code class="font-mono">richMenuId</code> 批次綁定至上述所有使用者的個人化圖文選單。</p>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-textMain block pl-1">最新 Rich Menu ID</label>
+              <input
+                type="text"
+                id="targetRichMenuId"
+                class="themed-input w-full p-3.5 text-sm font-mono font-bold"
+                placeholder="例如: richmenu-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              >
+            </div>
+
+            <button
+              id="btnSyncAllRichMenu"
+              onclick="syncRichMenuForAll()"
+              class="btn-primary w-full py-4 text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2"
+            >
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>幫所有人更新最新選單</span>
+            </button>
+
+            <div id="richMenuSyncResult" class="hidden text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white"></div>
+          </div>
+
+          <!-- 右側：發送 JSON Flex Message 專區 -->
+          <div class="lg:col-span-7 glass-card p-8 space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-white rounded-xl shadow-sm text-accentSage">
+                  <i data-lucide="send" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="font-serif italic text-2xl text-textMain">Flex Message Broadcaster</h2>
+                  <p class="text-xs text-textMuted font-bold">支援 JSON Flex Message 並勾選身分組或指定人選</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  onclick="fillSampleFlexJson()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/80 border border-white hover:bg-white transition-all shadow-sm"
+                >
+                  填入範例卡片
+                </button>
+                <button
+                  type="button"
+                  onclick="formatFlexJson()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/80 border border-white hover:bg-white transition-all shadow-sm"
+                >
+                  格式化 JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-1">
+                <label class="text-xs font-bold text-textMain block mb-1.5 pl-1">替代文字 (altText)</label>
+                <input
+                  type="text"
+                  id="flexAltText"
+                  class="themed-input w-full p-3 text-sm font-bold"
+                  value="SmartEdu 重要通知"
+                  placeholder="通知列顯示文字"
+                >
+              </div>
+              <div class="md:col-span-2 flex items-end">
+                <label class="w-full bg-white/80 border border-white rounded-2xl px-4 py-3 flex items-center gap-3 cursor-pointer select-none shadow-sm">
+                  <input
+                    type="checkbox"
+                    id="chkSendToAll"
+                    onchange="updateRecipientSummary()"
+                    class="w-4 h-4 rounded text-accentCobalt cursor-pointer"
+                  >
+                  <span class="text-sm font-bold text-textMain">發送給所有已綁定學生（全體）</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 勾選身分組 -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-textMain block pl-1">勾選身分組（可複選）</label>
+              <div id="msgGroupsContainer" class="flex flex-wrap gap-2 p-3.5 rounded-2xl bg-white/60 border border-white min-h-[52px] items-center">
+                <span class="text-xs text-textMuted">載入身分組中...</span>
+              </div>
+            </div>
+
+            <!-- 勾選指定人選 -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap justify-between items-center gap-2 pl-1">
+                <label class="text-xs font-bold text-textMain">勾選指定人選（僅列出已綁定 LINE 之學生）</label>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    id="recipientSearchInput"
+                    oninput="renderRecipientCheckboxes()"
+                    class="themed-input px-3 py-1.5 text-xs font-bold w-40"
+                    placeholder="搜尋座號或姓名..."
+                  >
+                  <button
+                    type="button"
+                    onclick="selectAllVisibleRecipients(true)"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/80 border border-white hover:bg-white"
+                  >
+                    全選
+                  </button>
+                  <button
+                    type="button"
+                    onclick="selectAllVisibleRecipients(false)"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/80 border border-white hover:bg-white"
+                  >
+                    清空
+                  </button>
+                </div>
+              </div>
+              <div id="msgRecipientsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-white/60 border border-white max-h-[210px] overflow-y-auto">
+                <span class="text-xs text-textMuted col-span-full py-4 text-center">載入名單中...</span>
+              </div>
+            </div>
+
+            <!-- JSON Flex Message 編輯區 -->
+            <div class="space-y-2">
+              <div class="flex justify-between items-center pl-1">
+                <label class="text-xs font-bold text-textMain">Flex Message JSON（支援 bubble / carousel 或直接貼上 contents 物件）</label>
+                <span id="recipientSummaryBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#EDF1FB] text-accentCobalt">已選取 0 人</span>
+              </div>
+              <textarea
+                id="flexJsonInput"
+                rows="12"
+                class="themed-input w-full p-4 text-xs font-mono leading-relaxed"
+                placeholder='{"type":"bubble","body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"測試推播","weight":"bold","size":"lg"}]}}'
+              ></textarea>
+            </div>
+
+            <button
+              id="btnSendFlexMessage"
+              onclick="sendFlexBroadcast()"
+              class="btn-primary w-full py-4 text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>立即發送 JSON Flex Message</span>
+            </button>
+
+            <div id="flexSendResult" class="hidden text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= 大數據戰情儀表板 (Data Analysis) ================= -->
       <div id="tab-analysis" class="hidden fade-up space-y-6">
         <div class="glass-card p-6 md:p-8 flex flex-col lg:flex-row justify-between items-center gap-6">
           <div>
             <h2 class="font-serif italic text-3xl text-textMain">Analytics Dashboard</h2>
             <p class="text-sm text-textMuted font-bold mt-1">即時系統學習數據與檔案開啟分析</p>
           </div>
-          <button onclick="loadAllData()" class="bg-white/60 text-textMain border border-white hover:bg-white px-5 py-3 rounded-xl text-xs font-bold transition-all hover:scale-105 flex items-center gap-2 shadow-sm"><i data-lucide="refresh-cw" class="w-4 h-4"></i>更新數據</button>
+          <button onclick="loadAllData()" class="bg-white/60 text-textMain border border-white hover:bg-white px-5 py-3 rounded-xl text-xs font-bold transition-all hover:scale-105 flex items-center gap-2 shadow-sm">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>更新數據
+          </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -80,7 +347,7 @@
             <p class="text-[11px] text-textMuted font-bold mb-4">系統中開啟率最高的單一講義或解答</p>
             <div class="relative flex-1 w-full min-h-[300px]"><canvas id="filesChart"></canvas></div>
           </div>
-          
+
           <div class="glass-card p-8 lg:col-span-4 flex flex-col">
             <div class="flex items-center gap-2 mb-6"><i data-lucide="pie-chart" class="w-6 h-6 text-accentSage"></i><h3 class="font-serif italic text-2xl text-textMain">資源開啟類型佔比</h3></div>
             <p class="text-[11px] text-textMuted font-bold mb-4">比對學生查閱解答與課本的比例</p>
@@ -94,16 +361,16 @@
           </div>
 
           <div class="glass-card p-8 lg:col-span-4 flex flex-col justify-center">
-             <div class="grid grid-cols-1 gap-4 h-full">
-                <div class="bg-white/80 border border-white p-6 rounded-3xl shadow-sm text-center flex flex-col justify-center transition-transform hover:-translate-y-1">
-                  <p class="text-sm font-bold text-gray-400 mb-1 uppercase tracking-widest">系統總開啟次數</p>
-                  <h4 id="statTotalClicks" class="text-5xl font-black text-accentCobalt">0</h4>
-                </div>
-                <div class="bg-white/80 border border-white p-6 rounded-3xl shadow-sm text-center flex flex-col justify-center transition-transform hover:-translate-y-1">
-                  <p class="text-sm font-bold text-gray-400 mb-1 uppercase tracking-widest">活躍學生人數</p>
-                  <h4 id="statActiveStudents" class="text-5xl font-black text-accentSage">0</h4>
-                </div>
-             </div>
+            <div class="grid grid-cols-1 gap-4 h-full">
+              <div class="bg-white/80 border border-white p-6 rounded-3xl shadow-sm text-center flex flex-col justify-center transition-transform hover:-translate-y-1">
+                <p class="text-sm font-bold text-gray-400 mb-1 uppercase tracking-widest">系統總開啟次數</p>
+                <h4 id="statTotalClicks" class="text-5xl font-black text-accentCobalt">0</h4>
+              </div>
+              <div class="bg-white/80 border border-white p-6 rounded-3xl shadow-sm text-center flex flex-col justify-center transition-transform hover:-translate-y-1">
+                <p class="text-sm font-bold text-gray-400 mb-1 uppercase tracking-widest">活躍學生人數</p>
+                <h4 id="statActiveStudents" class="text-5xl font-black text-accentSage">0</h4>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -131,7 +398,7 @@
         <div class="lg:col-span-5 flex flex-col gap-6">
           <div class="glass-card p-8">
             <h2 class="font-serif italic text-2xl mb-6">Publish Settings</h2>
-            <div class="flex gap-2 mb-6 p-1 bg-white/40 rounded-xl border border-white/60"><button id="btn-answers" onclick="setDataType('answers')" class="flex-1 bg-white shadow-sm rounded-lg font-bold text-sm text-textMain transition-all">解答庫</button><button id="btn-textbooks" onclick="setDataType('textbooks')" class="flex-1 py-3 rounded-lg font-bold text-sm text-textMuted hover:text-textMain transition-all">課本庫</button></div>
+            <div class="flex gap-2 mb-6 p-1 bg-white/40 rounded-xl border border-white/60"><button id="btn-answers" onclick="setDataType('answers')" class="flex-1 py-3 bg-white shadow-sm rounded-lg font-bold text-sm text-textMain transition-all">解答庫</button><button id="btn-textbooks" onclick="setDataType('textbooks')" class="flex-1 py-3 rounded-lg font-bold text-sm text-textMuted hover:text-textMain transition-all">課本庫</button></div>
             <div class="space-y-4 mb-6">
               <input type="text" id="subject" class="themed-input w-full p-4 text-sm font-bold" placeholder="歸屬科目 (如: 國文)">
               <input type="text" id="title" class="themed-input w-full p-4 text-sm font-bold" placeholder="按鈕顯示標題">
@@ -184,7 +451,7 @@
     </main>
   </div>
 
-  <!-- 🏆 掃描核銷管理彈出面板 Modal -->
+  <!-- 掃描核銷管理彈出面板 Modal -->
   <div id="scanModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white rounded-[32px] w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl relative transform transition-all duration-300 scale-95 opacity-0" id="scanModalCard">
       <div class="p-8 border-b border-gray-100 flex justify-between items-start bg-gradient-to-br from-gray-50 to-white relative">
@@ -213,83 +480,374 @@
 
   <script>
     let auth;
-    // 🏆 已填入您的管理員信箱與 GAS_URL 網址
-    const ADMIN_WHITELIST = ['terrylie0215@gmail.com']; 
-    var GAS_URL = "https://script.google.com/macros/s/AKfycbzzUiQjEsbfbehtr41Pcs-dLG_5gwWFk9J1boQgFHfYrtG6PAxUSaVU5g6B4DyIrd2P/exec"; 
+    const ADMIN_WHITELIST = ['terrylie0215@gmail.com'];
+    var GAS_URL = "https://script.google.com/macros/s/AKfycbygibovMu_M60vb67idUpFTibjBGSQknsm6XOyx-_wY7WXZGfDMeKuopLjfdysVEAuS/exec";
 
     Chart.defaults.font.family = '"Instrument Sans", "Noto Sans TC", sans-serif';
     let filesChartInstance = null;
     let typeChartInstance = null;
 
+    let selectedMsgGroups = new Set();
+    let selectedMsgSeats = new Set();
+
     fetch('/api/config').then(res => res.json()).then(config => {
-        if (!firebase.apps.length) firebase.initializeApp(config);
-        auth = firebase.auth();
-        auth.onAuthStateChanged(user => {
-          if (!user) window.location.href = '/login.html';
-          else if (!ADMIN_WHITELIST.includes(user.email)) { alert('⚠️ 無權檢視'); auth.signOut().then(() => { window.location.href = '/login.html'; }); } 
-          else { document.getElementById('mainContent').classList.add('ready'); switchTab('tab-analysis'); }
-        });
+      if (!firebase.apps.length) firebase.initializeApp(config);
+      auth = firebase.auth();
+      auth.onAuthStateChanged(user => {
+        if (!user) window.location.href = '/login.html';
+        else if (!ADMIN_WHITELIST.includes(user.email)) {
+          alert('⚠️ 無權檢視');
+          auth.signOut().then(() => { window.location.href = '/login.html'; });
+        } else {
+          document.getElementById('mainContent').classList.add('ready');
+          switchTab('tab-analysis');
+        }
+      });
     }).catch(err => { window.location.href = '/login.html'; });
 
     function logout() { if (auth) auth.signOut(); }
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js?v=' + Date.now()); }); }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js?v=' + Date.now()); });
+    }
 
     async function safeFetch(url, options = {}) {
       try {
-        const res = await fetch(url, options); const text = await res.text();
-        try { const data = JSON.parse(text); if (!res.ok) return { success: false, message: data.message || `HTTP ${res.status}` }; return data; } catch (e) { return { success: false, message: `伺服器異常 (${res.status})` }; }
-      } catch (err) { return { success: false, message: err.message }; }
+        const res = await fetch(url, options);
+        const text = await res.text();
+        try {
+          const data = JSON.parse(text);
+          if (!res.ok) return { success: false, message: data.message || `HTTP ${res.status}` };
+          return data;
+        } catch (e) {
+          return { success: false, message: `伺服器異常 (${res.status})` };
+        }
+      } catch (err) {
+        return { success: false, message: err.message };
+      }
     }
 
-    var currentDataType = 'answers', boundUrls = new Set(), fbData = { answers: {}, textbooks: {} }, globalStudents = {}, globalLogs = [], globalGroups = [], activeAdminGroup = '', selectedPublishGroups = ['全體']; 
+    var currentDataType = 'answers',
+      boundUrls = new Set(),
+      fbData = { answers: {}, textbooks: {} },
+      globalStudents = {},
+      globalLogs = [],
+      globalGroups = [],
+      activeAdminGroup = '',
+      selectedPublishGroups = ['全體'];
 
     function switchTab(tabId) {
-      ['tab-analysis', 'tab-scan', 'tab-resource', 'tab-student', 'tab-group'].forEach(id => { var el = document.getElementById(id); if(el) el.classList.add('hidden'); });
-      ['btn-analysis', 'btn-scan', 'btn-resource', 'btn-student', 'btn-group'].forEach(id => { var el = document.getElementById(id); if(el) { el.classList.remove('active', 'bg-white', 'shadow-sm'); el.classList.add('text-textMuted'); } });
-      var targetTab = document.getElementById(tabId); if(targetTab) targetTab.classList.remove('hidden');
-      var btn = document.getElementById('btn-' + tabId.replace('tab-', '')); if(btn) btn.classList.add('active', 'bg-white', 'shadow-sm');
-      
-      if (tabId === 'tab-resource') fetchGasFiles(); 
-      loadAllData(tabId !== 'tab-resource'); 
+      ['tab-messaging', 'tab-analysis', 'tab-scan', 'tab-resource', 'tab-student', 'tab-group'].forEach(id => {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      ['btn-messaging', 'btn-analysis', 'btn-scan', 'btn-resource', 'btn-student', 'btn-group'].forEach(id => {
+        var el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('active', 'bg-white', 'shadow-sm');
+          el.classList.add('text-textMuted');
+        }
+      });
+      var targetTab = document.getElementById(tabId);
+      if (targetTab) targetTab.classList.remove('hidden');
+      var btn = document.getElementById('btn-' + tabId.replace('tab-', ''));
+      if (btn) btn.classList.add('active', 'bg-white', 'shadow-sm');
+
+      if (tabId === 'tab-resource') fetchGasFiles();
+      loadAllData(tabId !== 'tab-resource');
       if (tabId !== 'tab-scan') stopScanner();
+      lucide.createIcons();
     }
 
-    function setDataType(type) { currentDataType = type; var activeBtn = document.getElementById(type === 'answers' ? 'btn-answers' : 'btn-textbooks'); var inactiveBtn = document.getElementById(type === 'answers' ? 'btn-textbooks' : 'btn-answers'); activeBtn.className = 'flex-1 py-3 bg-white shadow-sm rounded-lg font-bold text-sm text-textMain transition-all'; inactiveBtn.className = 'flex-1 py-3 rounded-lg font-bold text-sm text-textMuted hover:text-textMain transition-all'; }
+    // ================= 全體更新選單與發送訊息專區邏輯 =================
+    function renderMessagingControls() {
+      const boundCount = Object.values(globalStudents).filter(
+        (stu) => stu && typeof stu === 'object' && stu.lineId
+      ).length;
+      const boundEl = document.getElementById('boundStudentCountText');
+      if (boundEl) boundEl.innerText = String(boundCount);
 
-    // 🏆 修改點 1：將 /api/admin-answers 加進來，把所有題庫抓下來當作「反查字典」
+      const grpContainer = document.getElementById('msgGroupsContainer');
+      if (grpContainer) {
+        if (globalGroups.length === 0) {
+          grpContainer.innerHTML = '<span class="text-xs text-textMuted">尚無建立任何身分組</span>';
+        } else {
+          grpContainer.innerHTML = globalGroups.map(g => {
+            const active = selectedMsgGroups.has(g);
+            return `<button type="button" onclick="toggleMsgGroup('${escapeHtmlAttr(g)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${active ? 'bg-accentCobalt text-white border-accentCobalt shadow-sm' : 'bg-white text-textMain border-white hover:bg-gray-50'}">${escapeHtml(g)}</button>`;
+          }).join('');
+        }
+      }
+
+      renderRecipientCheckboxes();
+      updateRecipientSummary();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function toggleMsgGroup(groupName) {
+      if (selectedMsgGroups.has(groupName)) selectedMsgGroups.delete(groupName);
+      else selectedMsgGroups.add(groupName);
+      renderMessagingControls();
+    }
+
+    function getBoundStudentsList() {
+      const search = (document.getElementById('recipientSearchInput')?.value || '').trim().toLowerCase();
+      return Object.entries(globalStudents)
+        .filter(([, stu]) => stu && typeof stu === 'object' && stu.lineId)
+        .sort((a, b) => {
+          const numA = parseInt(a[0], 10);
+          const numB = parseInt(b[0], 10);
+          if (isNaN(numA) && isNaN(numB)) return a[0].localeCompare(b[0]);
+          if (isNaN(numA)) return 1;
+          if (isNaN(numB)) return -1;
+          return numA - numB;
+        })
+        .filter(([seat, stu]) => {
+          if (!search) return true;
+          return String(seat).toLowerCase().includes(search) || String(stu.name || '').toLowerCase().includes(search);
+        });
+    }
+
+    function renderRecipientCheckboxes() {
+      const container = document.getElementById('msgRecipientsContainer');
+      if (!container) return;
+      const list = getBoundStudentsList();
+      if (list.length === 0) {
+        container.innerHTML = '<span class="text-xs text-textMuted col-span-full py-4 text-center">無符合條件的已綁定學生</span>';
+        return;
+      }
+      container.innerHTML = list.map(([seat, stu]) => {
+        const checked = selectedMsgSeats.has(seat);
+        return `<label class="bg-white/90 border border-white px-3 py-2 rounded-xl flex items-center gap-2.5 cursor-pointer select-none shadow-sm hover:bg-white">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMsgSeat('${escapeHtmlAttr(seat)}', this.checked)" class="w-4 h-4 rounded text-accentCobalt cursor-pointer">
+          <span class="text-xs font-mono text-textMuted">[${escapeHtml(seat)}]</span>
+          <span class="text-xs font-bold text-textMain truncate">${escapeHtml(stu.name || '未知')}</span>
+        </label>`;
+      }).join('');
+    }
+
+    function toggleMsgSeat(seat, isChecked) {
+      if (isChecked) selectedMsgSeats.add(seat);
+      else selectedMsgSeats.delete(seat);
+      updateRecipientSummary();
+    }
+
+    function selectAllVisibleRecipients(select) {
+      const list = getBoundStudentsList();
+      list.forEach(([seat]) => {
+        if (select) selectedMsgSeats.add(seat);
+        else selectedMsgSeats.delete(seat);
+      });
+      renderRecipientCheckboxes();
+      updateRecipientSummary();
+    }
+
+    function computeMatchedLineIds() {
+      const sendAll = !!document.getElementById('chkSendToAll')?.checked;
+      const matched = new Set();
+      Object.entries(globalStudents).forEach(([seat, stu]) => {
+        if (!stu || typeof stu !== 'object' || !stu.lineId) return;
+        const stuGroups = stu.groups && typeof stu.groups === 'object' ? stu.groups : {};
+        const hitGroup = Array.from(selectedMsgGroups).some(g => stuGroups[g] === true);
+        const hitSeat = selectedMsgSeats.has(seat);
+        if (sendAll || hitGroup || hitSeat) {
+          matched.add(String(stu.lineId).trim());
+        }
+      });
+      return matched;
+    }
+
+    function updateRecipientSummary() {
+      const badge = document.getElementById('recipientSummaryBadge');
+      if (!badge) return;
+      const count = computeMatchedLineIds().size;
+      badge.innerText = `預計發送 ${count} 人`;
+    }
+
+    function fillSampleFlexJson() {
+      const sample = {
+        type: 'bubble',
+        body: {
+          type: 'box',
+          layout: 'vertical',
+          contents: [
+            { type: 'text', text: '✦ Smart Education', weight: 'bold', color: '#4A8B6F', size: 'xs' },
+            { type: 'text', text: '系統公告通知', weight: 'bold', size: 'xl', color: '#1A1209', margin: 'md' },
+            { type: 'text', text: '請留意最新課程與解答更新資訊。', size: 'sm', color: '#64748B', margin: 'md', wrap: true }
+          ]
+        }
+      };
+      document.getElementById('flexJsonInput').value = JSON.stringify(sample, null, 2);
+    }
+
+    function formatFlexJson() {
+      const textarea = document.getElementById('flexJsonInput');
+      try {
+        const parsed = JSON.parse(textarea.value);
+        textarea.value = JSON.stringify(parsed, null, 2);
+      } catch (e) {
+        alert('JSON 格式錯誤，無法格式化：' + e.message);
+      }
+    }
+
+    function parseFlexContentsFromText(rawText) {
+      const parsed = JSON.parse(rawText);
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('JSON 必須是物件');
+      }
+      if (parsed.type === 'flex' && parsed.contents && typeof parsed.contents === 'object') {
+        return parsed.contents;
+      }
+      return parsed;
+    }
+
+    async function syncRichMenuForAll() {
+      const richMenuId = (document.getElementById('targetRichMenuId')?.value || '').trim();
+      const resultBox = document.getElementById('richMenuSyncResult');
+      const btn = document.getElementById('btnSyncAllRichMenu');
+
+      if (!richMenuId) {
+        alert('請先輸入要套用的 Rich Menu ID');
+        return;
+      }
+      if (!confirm(`確定要幫所有已綁定 LINE 的學生批次更新圖文選單為：\n${richMenuId} ？`)) {
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      resultBox.classList.remove('hidden');
+      resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted';
+      resultBox.innerText = '正在批次更新圖文選單中，請稍候...';
+
+      const data = await safeFetch('/api/admin-sync-richmenu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ richMenuId })
+      });
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      if (data.success) {
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage';
+        resultBox.innerText = `✅ 更新完成！共為 ${data.totalUsers} 位學生套用選單（分 ${data.batches} 批送出）。`;
+      } else {
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra';
+        resultBox.innerText = `❌ 更新失敗：${data.message || '未知錯誤'}`;
+      }
+    }
+
+    async function sendFlexBroadcast() {
+      const rawJson = (document.getElementById('flexJsonInput')?.value || '').trim();
+      const altText = (document.getElementById('flexAltText')?.value || '').trim();
+      const sendAll = !!document.getElementById('chkSendToAll')?.checked;
+      const resultBox = document.getElementById('flexSendResult');
+      const btn = document.getElementById('btnSendFlexMessage');
+
+      if (!rawJson) {
+        alert('請輸入 Flex Message JSON');
+        return;
+      }
+
+      let flexContents;
+      try {
+        flexContents = parseFlexContentsFromText(rawJson);
+      } catch (err) {
+        alert('JSON 解析失敗，請檢查語法：' + err.message);
+        return;
+      }
+
+      const targetCount = computeMatchedLineIds().size;
+      if (targetCount === 0) {
+        alert('請先勾選「全體」、至少一個「身分組」或至少一位「指定人選」');
+        return;
+      }
+
+      if (!confirm(`確定要發送這則 Flex Message 給 ${targetCount} 位已綁定 LINE 的對象嗎？`)) {
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      resultBox.classList.remove('hidden');
+      resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted';
+      resultBox.innerText = '正在發送 Flex Message 中...';
+
+      const data = await safeFetch('/api/admin-send-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          altText,
+          flexContents,
+          sendAll,
+          groups: Array.from(selectedMsgGroups),
+          seats: Array.from(selectedMsgSeats)
+        })
+      });
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      if (data.success) {
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage';
+        resultBox.innerText = `✅ 發送成功！共送達 ${data.sentCount} / ${data.targetRecipients} 位對象。`;
+      } else {
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra';
+        const errDetail = Array.isArray(data.errors) && data.errors.length > 0 ? `\n詳情：${data.errors.join('；')}` : '';
+        resultBox.innerText = `⚠️ 發送完成但有異常（成功 ${data.sentCount || 0}、失敗 ${data.failedCount || 0}）：${data.message || ''}${errDetail}`;
+      }
+    }
+
+    function setDataType(type) {
+      currentDataType = type;
+      var activeBtn = document.getElementById(type === 'answers' ? 'btn-answers' : 'btn-textbooks');
+      var inactiveBtn = document.getElementById(type === 'answers' ? 'btn-textbooks' : 'btn-answers');
+      activeBtn.className = 'flex-1 py-3 bg-white shadow-sm rounded-lg font-bold text-sm text-textMain transition-all';
+      inactiveBtn.className = 'flex-1 py-3 rounded-lg font-bold text-sm text-textMuted hover:text-textMain transition-all';
+    }
+
     function loadAllData(renderCards = true) {
-      if(renderCards && globalGroups.length === 0) {
+      if (renderCards && globalGroups.length === 0) {
         var cc = document.getElementById('studentCardsContainer');
-        if(cc) cc.innerHTML = '<div class="p-10 text-center font-semibold text-textMuted col-span-full">資料庫同步中...</div>';
+        if (cc) cc.innerHTML = '<div class="p-10 text-center font-semibold text-textMuted col-span-full">資料庫同步中...</div>';
       }
       return Promise.all([
-        safeFetch('/api/admin-students?action=list'), 
-        safeFetch('/api/admin-logs'), 
+        safeFetch('/api/admin-students?action=list'),
+        safeFetch('/api/admin-logs'),
         safeFetch('/api/admin-groups'),
-        safeFetch('/api/admin-answers?action=list') 
+        safeFetch('/api/admin-answers?action=list')
       ]).then(function(results) {
         var stuRes = results[0], logRes = results[1], grpRes = results[2], ansRes = results[3];
         globalStudents = stuRes.success ? (stuRes.students || {}) : {};
         globalLogs = logRes.success && logRes.logs ? (Array.isArray(logRes.logs) ? logRes.logs : Object.values(logRes.logs)) : [];
         globalGroups = grpRes.success && grpRes.groups ? Object.keys(grpRes.groups) : [];
-        
-        // 更新全域題庫，供給反查機制使用
-        if(ansRes.success) fbData = ansRes;
+        if (ansRes.success) fbData = ansRes;
 
-        renderPublishGroupSelect(); 
-        if(renderCards) { renderStudentCards(); renderGroupList(); if(activeAdminGroup) selectGroupForMembers(activeAdminGroup); }
+        renderPublishGroupSelect();
+        renderMessagingControls();
+        if (renderCards) {
+          renderStudentCards();
+          renderGroupList();
+          if (activeAdminGroup) selectGroupForMembers(activeAdminGroup);
+        }
         renderAnalytics();
       });
     }
 
-    // ================= 🏆 數據分析引擎 (Analytics Engine) =================
+    // ================= 數據分析引擎 (Analytics Engine) =================
     function renderAnalytics() {
-      // 🏆 神級修復：建立「檔案名稱 -> 所屬科目」的反查字典
       let titleToSubject = {};
       ['answers', 'textbooks'].forEach(type => {
-        if(fbData[type]) {
-          for(let subj in fbData[type]) {
-            for(let key in fbData[type][subj]) {
+        if (fbData[type]) {
+          for (let subj in fbData[type]) {
+            for (let key in fbData[type][subj]) {
               titleToSubject[fbData[type][subj][key].title] = subj;
             }
           }
@@ -299,33 +857,35 @@
       let studentCounts = {};
       let fileCounts = {};
       let typeCounts = {};
-      let subjectCounts = {}; 
+      let subjectCounts = {};
       let activeSet = new Set();
-      
+
       globalLogs.forEach(log => {
-        if(log.seat && log.seat !== '未綁定') {
+        if (log.seat && log.seat !== '未綁定') {
           studentCounts[log.seat] = (studentCounts[log.seat] || 0) + 1;
           activeSet.add(log.seat);
         }
         let title = log.fileTitle || '未知檔案';
         fileCounts[title] = (fileCounts[title] || 0) + 1;
-        
+
         let type = log.type || '其他';
         typeCounts[type] = (typeCounts[type] || 0) + 1;
-        
-        // 🏆 優先讀取紀錄裡的 subject，如果沒有，就丟進字典反查！徹底消滅「未分類」！
+
         let subj = log.subject || titleToSubject[title] || '未分類';
         subjectCounts[subj] = (subjectCounts[subj] || 0) + 1;
       });
 
       const statTotalClicks = document.getElementById('statTotalClicks');
       const statActiveStudents = document.getElementById('statActiveStudents');
-      if(statTotalClicks) statTotalClicks.innerText = globalLogs.length;
-      if(statActiveStudents) statActiveStudents.innerText = activeSet.size;
+      if (statTotalClicks) statTotalClicks.innerText = globalLogs.length;
+      if (statActiveStudents) statActiveStudents.innerText = activeSet.size;
 
       let topStudents = Object.keys(studentCounts).map(seat => ({
-        seat: seat, name: globalStudents[seat] ? globalStudents[seat].name : '未知', count: studentCounts[seat], avatar: globalStudents[seat] ? globalStudents[seat].avatarUrl : ''
-      })).sort((a,b) => b.count - a.count).slice(0, 5);
+        seat: seat,
+        name: globalStudents[seat] ? globalStudents[seat].name : '未知',
+        count: studentCounts[seat],
+        avatar: globalStudents[seat] ? globalStudents[seat].avatarUrl : ''
+      })).sort((a, b) => b.count - a.count).slice(0, 5);
 
       const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
       let stuHtml = '';
@@ -333,81 +893,524 @@
         stuHtml += `<div class="bg-white/80 border border-white p-3 rounded-xl flex items-center gap-4 shadow-sm hover:-translate-y-0.5 transition-transform"><div class="text-xl w-6 text-center">${medals[index] || ''}</div><div class="w-10 h-10 rounded-full bg-gray-100 overflow-hidden border border-white shadow-inner flex items-center justify-center shrink-0">${stu.avatar ? `<img src="${stu.avatar}" class="w-full h-full object-cover">` : `<span class="text-xs font-black text-gray-400">${stu.name.charAt(0)}</span>`}</div><div class="flex-1 min-w-0"><p class="text-sm font-bold text-textMain truncate">${stu.name}</p><p class="text-[10px] text-textMuted font-mono">SEAT: ${stu.seat}</p></div><div class="bg-saffronBg text-accentSaffron px-3 py-1.5 rounded-lg text-xs font-black shadow-sm shrink-0">${stu.count} 次</div></div>`;
       });
       const topStudentsContainer = document.getElementById('topStudentsContainer');
-      if(topStudentsContainer) topStudentsContainer.innerHTML = stuHtml || '<p class="text-sm text-textMuted text-center py-10">目前尚無點擊數據</p>';
+      if (topStudentsContainer) topStudentsContainer.innerHTML = stuHtml || '<p class="text-sm text-textMuted text-center py-10">目前尚無點擊數據</p>';
 
       let topSubjects = Object.keys(subjectCounts)
         .map(s => ({ name: s, count: subjectCounts[s] }))
-        .sort((a,b) => b.count - a.count)
+        .sort((a, b) => b.count - a.count)
         .slice(0, 5);
 
       const subjColors = ['bg-blue-100 text-blue-600', 'bg-green-100 text-green-600', 'bg-orange-100 text-orange-600', 'bg-purple-100 text-purple-600', 'bg-red-100 text-red-600'];
       let subjHtml = '';
       topSubjects.forEach((subj, index) => {
-        if(subj.name === '未分類' && topSubjects.length > 1) return; // 隱藏偶發未分類
+        if (subj.name === '未分類' && topSubjects.length > 1) return;
         let colorClass = subjColors[index % subjColors.length];
         subjHtml += `<div class="bg-white/80 border border-white p-3 rounded-xl flex items-center justify-between shadow-sm hover:-translate-y-0.5 transition-transform"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg ${colorClass} flex items-center justify-center font-black shadow-inner">${index + 1}</div><span class="text-sm font-bold text-textMain">${subj.name}</span></div><div class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-lg text-xs font-black shadow-sm">${subj.count} 次</div></div>`;
       });
       const topSubjectsContainer = document.getElementById('topSubjectsContainer');
-      if(topSubjectsContainer) topSubjectsContainer.innerHTML = subjHtml || '<p class="text-sm text-textMuted text-center py-10">目前尚無科目數據</p>';
+      if (topSubjectsContainer) topSubjectsContainer.innerHTML = subjHtml || '<p class="text-sm text-textMuted text-center py-10">目前尚無科目數據</p>';
 
-      let topFiles = Object.keys(fileCounts).map(title => ({ title: title, count: fileCounts[title] })).sort((a,b) => b.count - a.count).slice(0, 5);
+      let topFiles = Object.keys(fileCounts).map(title => ({ title: title, count: fileCounts[title] })).sort((a, b) => b.count - a.count).slice(0, 5);
       const ctxFiles = document.getElementById('filesChart');
-      if(ctxFiles) {
-        if(filesChartInstance) filesChartInstance.destroy();
+      if (ctxFiles) {
+        if (filesChartInstance) filesChartInstance.destroy();
         filesChartInstance = new Chart(ctxFiles, {
           type: 'bar',
-          data: { labels: topFiles.map(f => f.title.length > 12 ? f.title.substring(0,12)+'...' : f.title), datasets: [{ label: '開啟次數', data: topFiles.map(f => f.count), backgroundColor: '#3A5FC4', borderRadius: 8, barThickness: 30 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { padding: 12, cornerRadius: 8 } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false }, ticks: { stepSize: 1, font: { weight: 'bold' } } }, x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 10, weight: 'bold' }, color: '#8C7D6B' } } } }
+          data: {
+            labels: topFiles.map(f => f.title.length > 12 ? f.title.substring(0, 12) + '...' : f.title),
+            datasets: [{
+              label: '開啟次數',
+              data: topFiles.map(f => f.count),
+              backgroundColor: '#3A5FC4',
+              borderRadius: 8,
+              barThickness: 30
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { padding: 12, cornerRadius: 8 } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false }, ticks: { stepSize: 1, font: { weight: 'bold' } } },
+              x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 10, weight: 'bold' }, color: '#8C7D6B' } }
+            }
+          }
         });
       }
 
       const ctxType = document.getElementById('typeChart');
-      if(ctxType) {
-        if(typeChartInstance) typeChartInstance.destroy();
+      if (ctxType) {
+        if (typeChartInstance) typeChartInstance.destroy();
         typeChartInstance = new Chart(ctxType, {
           type: 'doughnut',
-          data: { labels: Object.keys(typeCounts), datasets: [{ data: Object.values(typeCounts), backgroundColor: ['#D4654A', '#4A8B6F', '#E8913A', '#3A5FC4'], borderWidth: 0, hoverOffset: 6 }] },
-          options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, font: { weight: 'bold' } } }, tooltip: { padding: 12, cornerRadius: 8 } } }
+          data: {
+            labels: Object.keys(typeCounts),
+            datasets: [{
+              data: Object.values(typeCounts),
+              backgroundColor: ['#D4654A', '#4A8B6F', '#E8913A', '#3A5FC4'],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+              legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, font: { weight: 'bold' } } },
+              tooltip: { padding: 12, cornerRadius: 8 }
+            }
+          }
         });
       }
     }
 
-    function fetchGasFiles() { var list = document.getElementById('gasList'); if (!GAS_URL || GAS_URL.includes("YOUR_GAS_URL")) { list.innerHTML = "<p class='text-center mt-20 text-accentTerra font-bold'>請先配置 GAS_URL 變數</p>"; return; } safeFetch('/api/admin-answers?action=list').then(data => { if (data.success) { fbData = data; boundUrls.clear(); ['answers', 'textbooks'].forEach(t => { if(data[t]) for(var s in data[t]) for(var k in data[t][s]) if(data[t][s][k].url) boundUrls.add(data[t][s][k].url); }); renderDelSelects(); } return fetch(GAS_URL).catch(() => null); }).then(res => res ? res.json() : null).then(data => { if (!data || data.error) throw new Error(data ? data.error : "GAS API 異常"); var html = ''; data.forEach(f => { if (!boundUrls.has(f.url)) { html += `<div class="p-4 rounded-xl mb-3 cursor-pointer transition-all flex justify-between items-center bg-white/80 border border-white hover:-translate-y-0.5 hover:shadow-md" onclick="autoFill('${f.name}','${f.url}')"><span class="text-sm font-bold truncate pr-4 text-textMain">${f.name}</span><span class="text-[10px] px-3 py-1.5 rounded-lg font-bold bg-sageBg text-accentSage tracking-wide uppercase">Select</span></div>`; } }); list.innerHTML = html || `<p class='text-center mt-16 font-bold text-textMuted'>檔案皆已發佈完畢 ✨</p>`; }).catch(err => list.innerHTML = `<p class='text-center mt-10 text-accentTerra font-bold'>GAS 雲端硬碟連線失敗</p>`); }
-    function autoFill(n, u) { document.getElementById('title').value = n; document.getElementById('url').value = u; }
-    function renderPublishGroupSelect() { var container = document.getElementById('publishGroupsContainer'); if(!container) return; var isAllChecked = selectedPublishGroups.includes('全體'); var html = `<button type="button" onclick="togglePublishGroup('全體')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all border shadow-sm ${isAllChecked ? 'bg-textMain text-white border-textMain' : 'bg-white text-textMuted border-white hover:bg-gray-50'}">全體可見</button>`; globalGroups.forEach(function(g) { var isChecked = selectedPublishGroups.includes(g); html += `<button type="button" onclick="togglePublishGroup('${g}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all border shadow-sm ${isChecked ? 'bg-accentCobalt text-white border-accentCobalt' : 'bg-white text-textMuted border-white hover:bg-gray-50'}">${g}</button>`; }); container.innerHTML = html; }
-    function togglePublishGroup(g) { if (g === '全體') { selectedPublishGroups = ['全體']; } else { selectedPublishGroups = selectedPublishGroups.filter(function(x) { return x !== '全體'; }); if (selectedPublishGroups.includes(g)) selectedPublishGroups = selectedPublishGroups.filter(function(x) { return x !== g; }); else selectedPublishGroups.push(g); if (selectedPublishGroups.length === 0) selectedPublishGroups = ['全體']; } renderPublishGroupSelect(); }
-    function bindFile() { var s = document.getElementById('subject').value.trim(), t = document.getElementById('title').value.trim(), u = document.getElementById('url').value.trim(), btn = document.getElementById('submitBtn'); if (!s || !t || !u) return alert('請完整填寫發佈欄位'); btn.innerText = '處理中...'; btn.disabled = true; safeFetch('/api/bind-answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: currentDataType, subject: s, title: t, url: u, groups: selectedPublishGroups }) }).then(data => { if (data.success) { document.getElementById('title').value = ''; document.getElementById('url').value = ''; selectedPublishGroups = ['全體']; loadAllData(false).then(() => { onSubjChange(); fetchGasFiles(); }); } else alert('發佈失敗：' + data.message); }).finally(() => { btn.innerText = '發佈至系統 Publish'; btn.disabled = false; }); }
-    function renderDelSelects() { var t = document.getElementById('delType').value, sSelect = document.getElementById('delSubject'), prevSelectedSubj = sSelect.value; sSelect.innerHTML = '<option value="">選擇科目...</option>'; if(fbData[t]) for (var s in fbData[t]) sSelect.innerHTML += `<option value="${s}" ${s===prevSelectedSubj?'selected':''}>${s}</option>`; if(prevSelectedSubj && fbData[t][prevSelectedSubj]) onSubjChange(); }
-    function onSubjChange() { var t = document.getElementById('delType').value, s = document.getElementById('delSubject').value, container = document.getElementById('publishedItemsContainer'); if (!s) { container.innerHTML = '<p class="text-center text-xs text-textMuted py-8">請先選擇上方科目以管理現有解答...</p>'; return; } var items = fbData[t][s] || {}; var html = ''; for (var key in items) { var item = items[key]; var itemGroups = Array.isArray(item.groups) ? item.groups : [item.group || '全體']; var currentGroup = item.group || '全體'; var currentBadges = ''; itemGroups.forEach(function(g) { currentBadges += `<span class="px-1.5 py-0.5 rounded-md bg-black/5 text-textMuted text-[9px] font-bold border border-black/5">${g}</span>`; }); var optHtml = `<option value="全體" ${currentGroup==='全體'?'selected':''}>全體可見</option>`; globalGroups.forEach(g => { optHtml += `<option value="${g}" ${currentGroup===g?'selected':''}>限 ${g}</option>`; }); html += `<div class="bg-white/90 border border-white p-3 rounded-xl flex items-center justify-between gap-2 shadow-sm"><div class="min-w-0 flex-1"><p class="text-xs font-bold text-textMain truncate" title="${item.title}">${item.title}</p><div class="flex flex-wrap gap-1 mt-1">${currentBadges}</div></div><div class="flex items-center gap-2 shrink-0"><select onchange="updatePreviousAnswerGroup('${t}','${s}','${key}',this.value)" class="text-[10px] font-bold bg-white border border-[#EDE8E0] rounded-lg p-1 outline-none text-textBody cursor-pointer shadow-sm">${optHtml}</select><button onclick="deletePublishedItem('${t}','${s}','${key}')" class="text-textMuted hover:text-accentTerra p-1 rounded transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`; } container.innerHTML = html || '<p class="text-center text-xs text-textMuted py-8">該科目下無任何發佈資源。</p>'; lucide.createIcons(); }
-    function updatePreviousAnswerGroup(type, subject, key, newGroup) { safeFetch('/api/admin-answers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'updateGroup', type: type, subject: subject, key: key, group: newGroup }) }).then(data => { if (!data.success) { alert('變更身分組失敗！\n\n原因：' + (data.message || '未知錯誤')); loadAllData(false); } else { if (fbData[type] && fbData[type][subject] && fbData[type][subject][key]) { fbData[type][subject][key].group = newGroup; fbData[type][subject][key].groups = [newGroup]; onSubjChange(); } } }); }
-    function deletePublishedItem(type, subject, key) { if (!confirm('確定要將此資源從學生端下架刪除嗎？')) return; safeFetch('/api/admin-answers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', type: type, subject: subject, key: key }) }).then(data => { if (data.success) fetchGasFiles(); }); }
-    function renderStudentCards() { var container = document.getElementById('studentCardsContainer'), html = '', count = 0, logsBySeat = {}; globalLogs.forEach(l => { if (l.seat && l.seat !== '未綁定') { if (!logsBySeat[l.seat]) logsBySeat[l.seat] = []; logsBySeat[l.seat].push(l); } }); var sortedSeats = Object.keys(globalStudents).sort((a, b) => { const numA = parseInt(a); const numB = parseInt(b); if (isNaN(numA) && isNaN(numB)) return a.localeCompare(b); if (isNaN(numA)) return 1; if (isNaN(numB)) return -1; return numA - numB; }); sortedSeats.forEach(seat => { var stu = globalStudents[seat]; if (!stu || typeof stu !== 'object') return; count++; var isBound = !!stu.lineId, myLogs = logsBySeat[seat] || []; var avatarRender = stu.avatarUrl ? `<img src="${stu.avatarUrl}" onerror="this.style.display='none'; this.nextElementSibling.style.setProperty('display', 'flex', 'important');" class="w-full h-full object-cover rounded-full shadow-sm"><span class="hidden text-sm font-black text-textMuted w-full h-full items-center justify-center">${(stu.name || '未').charAt(0)}</span>` : `<span class="text-sm font-black text-textMuted">${(stu.name || '未').charAt(0)}</span>`; var statusBadge = isBound ? `<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-sageBg text-accentSage">已綁定</span>` : `<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-black/5 text-textMuted">未綁定</span>`; var unbindBtn = isBound ? `<button onclick="unbindStudent('${seat}', '${stu.lineId}')" class="text-accentTerra hover:bg-terraBg p-1.5 rounded-lg transition-colors" title="解除綁定"><i data-lucide="unlink" class="w-4 h-4"></i></button>` : ''; var studentGroups = (stu.groups && typeof stu.groups === 'object') ? Object.keys(stu.groups) : []; var groupBadges = ''; studentGroups.forEach(g => { groupBadges += `<span class="px-2 py-0.5 rounded bg-cobaltBg border border-accentCobalt text-accentCobalt text-[10px] font-bold shadow-sm">${g}</span>`; }); if (studentGroups.length === 0) groupBadges = `<span class="text-[10px] text-textMuted italic">一般全體</span>`; var logHtml = ''; if (myLogs.length > 0) { myLogs.forEach(function(l) { var shortTime = l.time && l.time.split(' ')[1] ? l.time.split(' ')[1].substring(0, 5) : l.time; logHtml += `<div class="flex items-center justify-between py-2.5 border-b border-black/5 last:border-0 hover:bg-white/50 transition-colors px-1 group"><div class="flex items-center gap-3 min-w-0 flex-1"><span class="text-[10px] font-mono text-textMuted w-8">${shortTime}</span><div class="w-1 h-4 rounded-full ${l.type === '解答' ? 'bg-accentTerra' : 'bg-accentCobalt'}"></div><p class="text-xs font-bold truncate pr-2 text-textMain" title="${l.fileTitle}">${l.fileTitle}</p></div><button onclick="deleteSingleLog('${l.id}')" class="text-black/10 group-hover:text-accentTerra text-xs px-2 transition-colors"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div>`; }); } else { logHtml = `<div class="flex items-center justify-center h-full text-[11px] font-bold py-6 text-textMuted opacity-60">無足跡紀錄</div>`; } html += `<div class="bg-white/70 backdrop-blur-md border border-white rounded-[24px] shadow-sm flex flex-col h-[340px] overflow-hidden transition-all hover:-translate-y-1 hover:shadow-lg"><div class="p-6 border-b border-white/80 bg-white/40 flex items-center justify-between"><div class="flex items-center gap-4 w-full"><div class="w-12 h-12 rounded-full border border-white bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">${avatarRender}</div><div class="min-w-0 flex-1"><h3 class="font-bold text-lg text-textMain truncate">${stu.name || '未知'}</h3><div class="flex flex-wrap items-center gap-1.5 mt-1.5"><p class="text-[11px] font-mono text-textMuted mr-1">${seat}</p>${groupBadges}</div></div></div><div class="flex flex-col items-end gap-2 shrink-0">${statusBadge}${unbindBtn}</div></div><div class="flex-1 p-5 overflow-y-auto"><div class="mb-4 pl-1 flex items-center gap-2"><i data-lucide="activity" class="w-3.5 h-3.5 text-accentSaffron"></i><h4 class="text-[10px] font-bold uppercase tracking-widest text-textMuted">Recent Activity</h4></div>${logHtml}</div></div>`; }); container.innerHTML = count > 0 ? html : `<div class="p-10 text-center font-semibold text-textMuted col-span-full">目前無名單，請先建檔</div>`; lucide.createIcons(); }
-    function renderGroupList() { var list = document.getElementById('groupListContainer'); if (globalGroups.length === 0) { list.innerHTML = '<p class="text-xs text-textMuted text-center py-6">請在上方建立第一個群組</p>'; return; } var html = ''; globalGroups.forEach(g => { var activeClass = (g === activeAdminGroup) ? 'active' : ''; html += `<div onclick="selectGroupForMembers('${g}')" data-group="${g}" class="group-item-btn ${activeClass} flex justify-between items-center bg-white/90 border border-white p-3.5 rounded-xl shadow-sm cursor-pointer hover:bg-white transition-all"><div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-accentCobalt"></div><span class="font-bold text-sm">${g}</span></div><button onclick="event.stopPropagation(); deleteGroup('${g}')" class="text-textMuted hover:text-accentTerra p-1.5 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`; }); list.innerHTML = html; lucide.createIcons(); }
-    function selectGroupForMembers(groupName) { activeAdminGroup = groupName; document.querySelectorAll('.group-item-btn').forEach(btn => { if (btn.getAttribute('data-group') === groupName) btn.classList.add('active'); else btn.classList.remove('active'); }); const titleEl = document.getElementById('selectedGroupNameTitle'); if (titleEl) titleEl.innerText = `成員配置：限【${groupName}】`; var container = document.getElementById('membersCheckboxContainer'); if (!container) return; var html = ''; var memberCount = 0; if (globalStudents && typeof globalStudents === 'object') { var sortedSeats = Object.keys(globalStudents).sort((a, b) => { const numA = parseInt(a); const numB = parseInt(b); if (isNaN(numA) && isNaN(numB)) return a.localeCompare(b); if (isNaN(numA)) return 1; if (isNaN(numB)) return -1; return numA - numB; }); sortedSeats.forEach(seat => { var stu = globalStudents[seat]; if (!stu || typeof stu !== 'object') return; var isMember = false; if (stu.groups && typeof stu.groups === 'object') { isMember = stu.groups[groupName] === true; } if (isMember) memberCount++; html += `<label class="bg-white/90 border border-white p-3 rounded-xl flex items-center gap-3 cursor-pointer select-none hover:bg-white transition-colors shadow-sm relative"><input type="checkbox" ${isMember ? 'checked' : ''} onchange="toggleStudentCheckbox('${seat}', '${groupName}', this.checked)" class="w-4 h-4 rounded text-accentCobalt focus:ring-accentCobalt border-gray-300 cursor-pointer"><div class="min-w-0"><span class="text-xs font-mono text-textMuted mr-1">[${seat}]</span><span class="text-sm font-bold text-textMain">${stu.name || '未知'}</span></div></label>`; }); } container.innerHTML = html || '<p class="text-center text-xs text-textMuted col-span-full py-10">目前尚無學生註冊，請先前往戰情室建檔。</p>'; var badge = document.getElementById('memberCountBadge'); if(badge) { badge.innerText = `成員總數: ${memberCount} 人`; badge.classList.remove('hidden'); } }
-    function toggleStudentCheckbox(seat, groupName, isChecked) { var action = isChecked ? 'assign' : 'unassign'; if (!globalStudents[seat].groups || typeof globalStudents[seat].groups !== 'object') globalStudents[seat].groups = {}; if (isChecked) globalStudents[seat].groups[groupName] = true; else delete globalStudents[seat].groups[groupName]; safeFetch('/api/admin-groups', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action, seat: seat, groupName: groupName }) }).then(data => { if (!data.success) { alert('同步失敗，重新整理中'); loadAllData(); } else { var count = 0; for(var s in globalStudents) { if(globalStudents[s] && globalStudents[s].groups && typeof globalStudents[s].groups === 'object' && globalStudents[s].groups[groupName]) count++; } var badge = document.getElementById('memberCountBadge'); if(badge) badge.innerText = `成員總數: ${count} 人`; } }); }
-    function createNewGroup() { var name = document.getElementById('newGroupNameInput').value.trim(); if (!name) return alert('請輸入身分組名稱'); var btn = document.getElementById('btnCreateGroup'); btn.innerText = '..'; btn.disabled = true; safeFetch('/api/admin-groups', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action: 'add', groupName: name}) }).then(data => { if (data.success) { document.getElementById('newGroupNameInput').value = ''; activeAdminGroup = data.groupName || name; loadAllData(); } else { alert('建立失敗原因：' + (data.message || '未知錯誤')); } }).catch(err => alert('連線失敗：' + err.message)).finally(() => { btn.innerText = '建立'; btn.disabled = false; }); }
-    function deleteGroup(name) { if (!confirm(`確定要永久刪除 [${name}] 身分組嗎？`)) return; if (activeAdminGroup === name) activeAdminGroup = ''; safeFetch('/api/admin-groups', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action: 'delete', groupName: name})}).then(data => { if (data.success) loadAllData(); }); }
-    function addStudent() { var s = document.getElementById('newSeat').value.trim(), n = document.getElementById('newName').value.trim(), btn = document.getElementById('addStudentBtn'); if (!s || !n) return alert('請填寫完整名單資訊'); btn.innerText = '..'; btn.disabled = true; safeFetch('/api/admin-students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', seat: s, name: n }) }).then(data => { if (data.success) { document.getElementById('newSeat').value = ''; document.getElementById('newName').value = ''; loadAllData(); } }).finally(() => { btn.innerText = '建檔 Add'; btn.disabled = false; }); }
-    function unbindStudent(s, l) { if (!confirm(`確定要強行解除座號 ${s} 的裝置綁定狀態嗎？`)) return; safeFetch('/api/admin-students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'unbind', seat: s, lineId: l }) }).then(data => { if (data.success) loadAllData(); }); }
-    function clearAllLogs() { if (!confirm("⚠️ 確定要永久刪除全班足跡紀錄嗎？")) return; safeFetch('/api/admin-logs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'clearAll' }) }).then(data => { if (data.success) loadAllData(); }); }
-    function deleteSingleLog(logId) { if (!confirm("確定要抹除本條點擊紀錄嗎？")) return; safeFetch('/api/admin-logs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'clearSingle', logId: logId }) }).then(data => { if (data.success) loadAllData(); }); }
+    function fetchGasFiles() {
+      var list = document.getElementById('gasList');
+      if (!GAS_URL || GAS_URL.includes("YOUR_GAS_URL")) {
+        list.innerHTML = "<p class='text-center mt-20 text-accentTerra font-bold'>請先配置 GAS_URL 變數</p>";
+        return;
+      }
+      safeFetch('/api/admin-answers?action=list').then(data => {
+        if (data.success) {
+          fbData = data;
+          boundUrls.clear();
+          ['answers', 'textbooks'].forEach(t => {
+            if (data[t]) for (var s in data[t]) for (var k in data[t][s]) if (data[t][s][k].url) boundUrls.add(data[t][s][k].url);
+          });
+          renderDelSelects();
+        }
+        return fetch(GAS_URL).catch(() => null);
+      }).then(res => res ? res.json() : null).then(data => {
+        if (!data || data.error) throw new Error(data ? data.error : "GAS API 異常");
+        var html = '';
+        data.forEach(f => {
+          if (!boundUrls.has(f.url)) {
+            html += `<div class="p-4 rounded-xl mb-3 cursor-pointer transition-all flex justify-between items-center bg-white/80 border border-white hover:-translate-y-0.5 hover:shadow-md" onclick="autoFill('${f.name}','${f.url}')"><span class="text-sm font-bold truncate pr-4 text-textMain">${f.name}</span><span class="text-[10px] px-3 py-1.5 rounded-lg font-bold bg-sageBg text-accentSage tracking-wide uppercase">Select</span></div>`;
+          }
+        });
+        list.innerHTML = html || `<p class='text-center mt-16 font-bold text-textMuted'>檔案皆已發佈完畢 ✨</p>`;
+      }).catch(() => list.innerHTML = `<p class='text-center mt-10 text-accentTerra font-bold'>GAS 雲端硬碟連線失敗</p>`);
+    }
+
+    function autoFill(n, u) {
+      document.getElementById('title').value = n;
+      document.getElementById('url').value = u;
+    }
+
+    function renderPublishGroupSelect() {
+      var container = document.getElementById('publishGroupsContainer');
+      if (!container) return;
+      var isAllChecked = selectedPublishGroups.includes('全體');
+      var html = `<button type="button" onclick="togglePublishGroup('全體')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all border shadow-sm ${isAllChecked ? 'bg-textMain text-white border-textMain' : 'bg-white text-textMuted border-white hover:bg-gray-50'}">全體可見</button>`;
+      globalGroups.forEach(function(g) {
+        var isChecked = selectedPublishGroups.includes(g);
+        html += `<button type="button" onclick="togglePublishGroup('${g}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all border shadow-sm ${isChecked ? 'bg-accentCobalt text-white border-accentCobalt' : 'bg-white text-textMuted border-white hover:bg-gray-50'}">${g}</button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function togglePublishGroup(g) {
+      if (g === '全體') {
+        selectedPublishGroups = ['全體'];
+      } else {
+        selectedPublishGroups = selectedPublishGroups.filter(function(x) { return x !== '全體'; });
+        if (selectedPublishGroups.includes(g)) selectedPublishGroups = selectedPublishGroups.filter(function(x) { return x !== g; });
+        else selectedPublishGroups.push(g);
+        if (selectedPublishGroups.length === 0) selectedPublishGroups = ['全體'];
+      }
+      renderPublishGroupSelect();
+    }
+
+    function bindFile() {
+      var s = document.getElementById('subject').value.trim(),
+        t = document.getElementById('title').value.trim(),
+        u = document.getElementById('url').value.trim(),
+        btn = document.getElementById('submitBtn');
+      if (!s || !t || !u) return alert('請完整填寫發佈欄位');
+      btn.innerText = '處理中...';
+      btn.disabled = true;
+      safeFetch('/api/bind-answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: currentDataType, subject: s, title: t, url: u, groups: selectedPublishGroups })
+      }).then(data => {
+        if (data.success) {
+          document.getElementById('title').value = '';
+          document.getElementById('url').value = '';
+          selectedPublishGroups = ['全體'];
+          loadAllData(false).then(() => { onSubjChange(); fetchGasFiles(); });
+        } else alert('發佈失敗：' + data.message);
+      }).finally(() => {
+        btn.innerText = '發佈至系統 Publish';
+        btn.disabled = false;
+      });
+    }
+
+    function renderDelSelects() {
+      var t = document.getElementById('delType').value,
+        sSelect = document.getElementById('delSubject'),
+        prevSelectedSubj = sSelect.value;
+      sSelect.innerHTML = '<option value="">選擇科目...</option>';
+      if (fbData[t]) for (var s in fbData[t]) sSelect.innerHTML += `<option value="${s}" ${s === prevSelectedSubj ? 'selected' : ''}>${s}</option>`;
+      if (prevSelectedSubj && fbData[t][prevSelectedSubj]) onSubjChange();
+    }
+
+    function onSubjChange() {
+      var t = document.getElementById('delType').value,
+        s = document.getElementById('delSubject').value,
+        container = document.getElementById('publishedItemsContainer');
+      if (!s) {
+        container.innerHTML = '<p class="text-center text-xs text-textMuted py-8">請先選擇上方科目以管理現有解答...</p>';
+        return;
+      }
+      var items = fbData[t][s] || {};
+      var html = '';
+      for (var key in items) {
+        var item = items[key];
+        var itemGroups = Array.isArray(item.groups) ? item.groups : [item.group || '全體'];
+        var currentGroup = item.group || '全體';
+        var currentBadges = '';
+        itemGroups.forEach(function(g) {
+          currentBadges += `<span class="px-1.5 py-0.5 rounded-md bg-black/5 text-textMuted text-[9px] font-bold border border-black/5">${g}</span>`;
+        });
+        var optHtml = `<option value="全體" ${currentGroup === '全體' ? 'selected' : ''}>全體可見</option>`;
+        globalGroups.forEach(g => {
+          optHtml += `<option value="${g}" ${currentGroup === g ? 'selected' : ''}>限 ${g}</option>`;
+        });
+        html += `<div class="bg-white/90 border border-white p-3 rounded-xl flex items-center justify-between gap-2 shadow-sm"><div class="min-w-0 flex-1"><p class="text-xs font-bold text-textMain truncate" title="${item.title}">${item.title}</p><div class="flex flex-wrap gap-1 mt-1">${currentBadges}</div></div><div class="flex items-center gap-2 shrink-0"><select onchange="updatePreviousAnswerGroup('${t}','${s}','${key}',this.value)" class="text-[10px] font-bold bg-white border border-[#EDE8E0] rounded-lg p-1 outline-none text-textBody cursor-pointer shadow-sm">${optHtml}</select><button onclick="deletePublishedItem('${t}','${s}','${key}')" class="text-textMuted hover:text-accentTerra p-1 rounded transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`;
+      }
+      container.innerHTML = html || '<p class="text-center text-xs text-textMuted py-8">該科目下無任何發佈資源。</p>';
+      lucide.createIcons();
+    }
+
+    function updatePreviousAnswerGroup(type, subject, key, newGroup) {
+      safeFetch('/api/admin-answers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'updateGroup', type: type, subject: subject, key: key, group: newGroup })
+      }).then(data => {
+        if (!data.success) {
+          alert('變更身分組失敗！\n\n原因：' + (data.message || '未知錯誤'));
+          loadAllData(false);
+        } else {
+          if (fbData[type] && fbData[type][subject] && fbData[type][subject][key]) {
+            fbData[type][subject][key].group = newGroup;
+            fbData[type][subject][key].groups = [newGroup];
+            onSubjChange();
+          }
+        }
+      });
+    }
+
+    function deletePublishedItem(type, subject, key) {
+      if (!confirm('確定要將此資源從學生端下架刪除嗎？')) return;
+      safeFetch('/api/admin-answers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', type: type, subject: subject, key: key })
+      }).then(data => { if (data.success) fetchGasFiles(); });
+    }
+
+    function renderStudentCards() {
+      var container = document.getElementById('studentCardsContainer'), html = '', count = 0, logsBySeat = {};
+      globalLogs.forEach(l => {
+        if (l.seat && l.seat !== '未綁定') {
+          if (!logsBySeat[l.seat]) logsBySeat[l.seat] = [];
+          logsBySeat[l.seat].push(l);
+        }
+      });
+      var sortedSeats = Object.keys(globalStudents).sort((a, b) => {
+        const numA = parseInt(a);
+        const numB = parseInt(b);
+        if (isNaN(numA) && isNaN(numB)) return a.localeCompare(b);
+        if (isNaN(numA)) return 1;
+        if (isNaN(numB)) return -1;
+        return numA - numB;
+      });
+      sortedSeats.forEach(seat => {
+        var stu = globalStudents[seat];
+        if (!stu || typeof stu !== 'object') return;
+        count++;
+        var isBound = !!stu.lineId, myLogs = logsBySeat[seat] || [];
+        var avatarRender = stu.avatarUrl
+          ? `<img src="${stu.avatarUrl}" onerror="this.style.display='none'; this.nextElementSibling.style.setProperty('display', 'flex', 'important');" class="w-full h-full object-cover rounded-full shadow-sm"><span class="hidden text-sm font-black text-textMuted w-full h-full items-center justify-center">${(stu.name || '未').charAt(0)}</span>`
+          : `<span class="text-sm font-black text-textMuted">${(stu.name || '未').charAt(0)}</span>`;
+        var statusBadge = isBound
+          ? `<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-sageBg text-accentSage">已綁定</span>`
+          : `<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-black/5 text-textMuted">未綁定</span>`;
+        var unbindBtn = isBound
+          ? `<button onclick="unbindStudent('${seat}', '${stu.lineId}')" class="text-accentTerra hover:bg-terraBg p-1.5 rounded-lg transition-colors" title="解除綁定"><i data-lucide="unlink" class="w-4 h-4"></i></button>`
+          : '';
+        var studentGroups = (stu.groups && typeof stu.groups === 'object') ? Object.keys(stu.groups) : [];
+        var groupBadges = '';
+        studentGroups.forEach(g => {
+          groupBadges += `<span class="px-2 py-0.5 rounded bg-cobaltBg border border-accentCobalt text-accentCobalt text-[10px] font-bold shadow-sm">${g}</span>`;
+        });
+        if (studentGroups.length === 0) groupBadges = `<span class="text-[10px] text-textMuted italic">一般全體</span>`;
+        var logHtml = '';
+        if (myLogs.length > 0) {
+          myLogs.forEach(function(l) {
+            var shortTime = l.time && l.time.split(' ')[1] ? l.time.split(' ')[1].substring(0, 5) : l.time;
+            logHtml += `<div class="flex items-center justify-between py-2.5 border-b border-black/5 last:border-0 hover:bg-white/50 transition-colors px-1 group"><div class="flex items-center gap-3 min-w-0 flex-1"><span class="text-[10px] font-mono text-textMuted w-8">${shortTime}</span><div class="w-1 h-4 rounded-full ${l.type === '解答' ? 'bg-accentTerra' : 'bg-accentCobalt'}"></div><p class="text-xs font-bold truncate pr-2 text-textMain" title="${l.fileTitle}">${l.fileTitle}</p></div><button onclick="deleteSingleLog('${l.id}')" class="text-black/10 group-hover:text-accentTerra text-xs px-2 transition-colors"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div>`;
+          });
+        } else {
+          logHtml = `<div class="flex items-center justify-center h-full text-[11px] font-bold py-6 text-textMuted opacity-60">無足跡紀錄</div>`;
+        }
+        html += `<div class="bg-white/70 backdrop-blur-md border border-white rounded-[24px] shadow-sm flex flex-col h-[340px] overflow-hidden transition-all hover:-translate-y-1 hover:shadow-lg"><div class="p-6 border-b border-white/80 bg-white/40 flex items-center justify-between"><div class="flex items-center gap-4 w-full"><div class="w-12 h-12 rounded-full border border-white bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">${avatarRender}</div><div class="min-w-0 flex-1"><h3 class="font-bold text-lg text-textMain truncate">${stu.name || '未知'}</h3><div class="flex flex-wrap items-center gap-1.5 mt-1.5"><p class="text-[11px] font-mono text-textMuted mr-1">${seat}</p>${groupBadges}</div></div></div><div class="flex flex-col items-end gap-2 shrink-0">${statusBadge}${unbindBtn}</div></div><div class="flex-1 p-5 overflow-y-auto"><div class="mb-4 pl-1 flex items-center gap-2"><i data-lucide="activity" class="w-3.5 h-3.5 text-accentSaffron"></i><h4 class="text-[10px] font-bold uppercase tracking-widest text-textMuted">Recent Activity</h4></div>${logHtml}</div></div>`;
+      });
+      container.innerHTML = count > 0 ? html : `<div class="p-10 text-center font-semibold text-textMuted col-span-full">目前無名單，請先建檔</div>`;
+      lucide.createIcons();
+    }
+
+    function renderGroupList() {
+      var list = document.getElementById('groupListContainer');
+      if (globalGroups.length === 0) {
+        list.innerHTML = '<p class="text-xs text-textMuted text-center py-6">請在上方建立第一個群組</p>';
+        return;
+      }
+      var html = '';
+      globalGroups.forEach(g => {
+        var activeClass = (g === activeAdminGroup) ? 'active' : '';
+        html += `<div onclick="selectGroupForMembers('${g}')" data-group="${g}" class="group-item-btn ${activeClass} flex justify-between items-center bg-white/90 border border-white p-3.5 rounded-xl shadow-sm cursor-pointer hover:bg-white transition-all"><div class="flex items-center gap-3"><div class="w-2 h-2 rounded-full bg-accentCobalt"></div><span class="font-bold text-sm">${g}</span></div><button onclick="event.stopPropagation(); deleteGroup('${g}')" class="text-textMuted hover:text-accentTerra p-1.5 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`;
+      });
+      list.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function selectGroupForMembers(groupName) {
+      activeAdminGroup = groupName;
+      document.querySelectorAll('.group-item-btn').forEach(btn => {
+        if (btn.getAttribute('data-group') === groupName) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      const titleEl = document.getElementById('selectedGroupNameTitle');
+      if (titleEl) titleEl.innerText = `成員配置：限【${groupName}】`;
+      var container = document.getElementById('membersCheckboxContainer');
+      if (!container) return;
+      var html = '';
+      var memberCount = 0;
+      if (globalStudents && typeof globalStudents === 'object') {
+        var sortedSeats = Object.keys(globalStudents).sort((a, b) => {
+          const numA = parseInt(a);
+          const numB = parseInt(b);
+          if (isNaN(numA) && isNaN(numB)) return a.localeCompare(b);
+          if (isNaN(numA)) return 1;
+          if (isNaN(numB)) return -1;
+          return numA - numB;
+        });
+        sortedSeats.forEach(seat => {
+          var stu = globalStudents[seat];
+          if (!stu || typeof stu !== 'object') return;
+          var isMember = false;
+          if (stu.groups && typeof stu.groups === 'object') {
+            isMember = stu.groups[groupName] === true;
+          }
+          if (isMember) memberCount++;
+          html += `<label class="bg-white/90 border border-white p-3 rounded-xl flex items-center gap-3 cursor-pointer select-none hover:bg-white transition-colors shadow-sm relative"><input type="checkbox" ${isMember ? 'checked' : ''} onchange="toggleStudentCheckbox('${seat}', '${groupName}', this.checked)" class="w-4 h-4 rounded text-accentCobalt focus:ring-accentCobalt border-gray-300 cursor-pointer"><div class="min-w-0"><span class="text-xs font-mono text-textMuted mr-1">[${seat}]</span><span class="text-sm font-bold text-textMain">${stu.name || '未知'}</span></div></label>`;
+        });
+      }
+      container.innerHTML = html || '<p class="text-center text-xs text-textMuted col-span-full py-10">目前尚無學生註冊，請先前往戰情室建檔。</p>';
+      var badge = document.getElementById('memberCountBadge');
+      if (badge) {
+        badge.innerText = `成員總數: ${memberCount} 人`;
+        badge.classList.remove('hidden');
+      }
+    }
+
+    function toggleStudentCheckbox(seat, groupName, isChecked) {
+      var action = isChecked ? 'assign' : 'unassign';
+      if (!globalStudents[seat].groups || typeof globalStudents[seat].groups !== 'object') globalStudents[seat].groups = {};
+      if (isChecked) globalStudents[seat].groups[groupName] = true;
+      else delete globalStudents[seat].groups[groupName];
+      safeFetch('/api/admin-groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: action, seat: seat, groupName: groupName })
+      }).then(data => {
+        if (!data.success) {
+          alert('同步失敗，重新整理中');
+          loadAllData();
+        } else {
+          var count = 0;
+          for (var s in globalStudents) {
+            if (globalStudents[s] && globalStudents[s].groups && typeof globalStudents[s].groups === 'object' && globalStudents[s].groups[groupName]) count++;
+          }
+          var badge = document.getElementById('memberCountBadge');
+          if (badge) badge.innerText = `成員總數: ${count} 人`;
+        }
+      });
+    }
+
+    function createNewGroup() {
+      var name = document.getElementById('newGroupNameInput').value.trim();
+      if (!name) return alert('請輸入身分組名稱');
+      var btn = document.getElementById('btnCreateGroup');
+      btn.innerText = '..';
+      btn.disabled = true;
+      safeFetch('/api/admin-groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add', groupName: name })
+      }).then(data => {
+        if (data.success) {
+          document.getElementById('newGroupNameInput').value = '';
+          activeAdminGroup = data.groupName || name;
+          loadAllData();
+        } else {
+          alert('建立失敗原因：' + (data.message || '未知錯誤'));
+        }
+      }).catch(err => alert('連線失敗：' + err.message)).finally(() => {
+        btn.innerText = '建立';
+        btn.disabled = false;
+      });
+    }
+
+    function deleteGroup(name) {
+      if (!confirm(`確定要永久刪除 [${name}] 身分組嗎？`)) return;
+      if (activeAdminGroup === name) activeAdminGroup = '';
+      safeFetch('/api/admin-groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', groupName: name })
+      }).then(data => { if (data.success) loadAllData(); });
+    }
+
+    function addStudent() {
+      var s = document.getElementById('newSeat').value.trim(),
+        n = document.getElementById('newName').value.trim(),
+        btn = document.getElementById('addStudentBtn');
+      if (!s || !n) return alert('請填寫完整名單資訊');
+      btn.innerText = '..';
+      btn.disabled = true;
+      safeFetch('/api/admin-students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add', seat: s, name: n })
+      }).then(data => {
+        if (data.success) {
+          document.getElementById('newSeat').value = '';
+          document.getElementById('newName').value = '';
+          loadAllData();
+        }
+      }).finally(() => {
+        btn.innerText = '建檔 Add';
+        btn.disabled = false;
+      });
+    }
+
+    function unbindStudent(s, l) {
+      if (!confirm(`確定要強行解除座號 ${s} 的裝置綁定狀態嗎？`)) return;
+      safeFetch('/api/admin-students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unbind', seat: s, lineId: l })
+      }).then(data => { if (data.success) loadAllData(); });
+    }
+
+    function clearAllLogs() {
+      if (!confirm("⚠️ 確定要永久刪除全班足跡紀錄嗎？")) return;
+      safeFetch('/api/admin-logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'clearAll' })
+      }).then(data => { if (data.success) loadAllData(); });
+    }
+
+    function deleteSingleLog(logId) {
+      if (!confirm("確定要抹除本條點擊紀錄嗎？")) return;
+      safeFetch('/api/admin-logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'clearSingle', logId: logId })
+      }).then(data => { if (data.success) loadAllData(); });
+    }
 
     // ================= QR Code 核銷掃描器 =================
     let html5QrcodeScanner;
-    function initScanner() { document.getElementById('startScanBtn').classList.add('hidden'); document.getElementById('stopScanBtn').classList.remove('hidden'); document.getElementById('reader').classList.remove('hidden'); html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: { width: 250, height: 250 } }, false); html5QrcodeScanner.render(onScanSuccess, onScanFailure); }
-    function stopScanner() { if(html5QrcodeScanner) { html5QrcodeScanner.clear().catch(error => console.error("Failed to clear scanner. ", error)); } document.getElementById('startScanBtn').classList.remove('hidden'); document.getElementById('stopScanBtn').classList.add('hidden'); document.getElementById('reader').classList.add('hidden'); }
-    function onScanSuccess(decodedText) { if(html5QrcodeScanner) html5QrcodeScanner.pause(true); openScanModal(decodedText.trim()); }
-    function onScanFailure(error) { }
+    function initScanner() {
+      document.getElementById('startScanBtn').classList.add('hidden');
+      document.getElementById('stopScanBtn').classList.remove('hidden');
+      document.getElementById('reader').classList.remove('hidden');
+      html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: { width: 250, height: 250 } }, false);
+      html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    }
+    function stopScanner() {
+      if (html5QrcodeScanner) {
+        html5QrcodeScanner.clear().catch(error => console.error("Failed to clear scanner. ", error));
+      }
+      document.getElementById('startScanBtn').classList.remove('hidden');
+      document.getElementById('stopScanBtn').classList.add('hidden');
+      document.getElementById('reader').classList.add('hidden');
+    }
+    function onScanSuccess(decodedText) {
+      if (html5QrcodeScanner) html5QrcodeScanner.pause(true);
+      openScanModal(decodedText.trim());
+    }
+    function onScanFailure() {}
 
     function openScanModal(seat) {
-      var stu = globalStudents[seat]; if(!stu) { alert('❌ 查無此學生座號：' + seat + '\n請確認該 QR Code 是否為本系統生成。'); if(html5QrcodeScanner) html5QrcodeScanner.resume(); return; }
-      document.getElementById('modalName').innerText = stu.name || '未知'; document.getElementById('modalSeat').innerText = 'SEAT NO: ' + seat; document.getElementById('modalAvatar').src = stu.avatarUrl || 'https://via.placeholder.com/150';
-      var groupHtml = ''; globalGroups.forEach(g => { var isMember = stu.groups && stu.groups[g] === true; groupHtml += `<label class="flex items-center gap-2 bg-white px-3 py-2.5 rounded-xl border ${isMember ? 'border-accentCobalt bg-blue-50/50' : 'border-gray-200'} cursor-pointer hover:bg-blue-50 transition-all shadow-sm"><input type="checkbox" ${isMember ? 'checked' : ''} onchange="toggleStudentCheckboxModal('${seat}', '${g}', this.checked)" class="w-4 h-4 text-accentCobalt rounded cursor-pointer"><span class="text-sm font-bold ${isMember ? 'text-accentCobalt' : 'text-gray-600'}">${g}</span></label>`; }); document.getElementById('modalGroups').innerHTML = groupHtml || '<p class="text-xs text-gray-400 p-2 col-span-full">系統目前尚無任何身分組可供配置</p>';
-      var myLogs = globalLogs.filter(l => l.seat === seat); var logHtml = ''; if(myLogs.length > 0) { myLogs.forEach(l => { var shortTime = l.time && l.time.split(' ')[1] ? l.time.split(' ')[1].substring(0, 5) : l.time; logHtml += `<div class="bg-white p-3 rounded-xl border border-gray-100 flex justify-between items-center shadow-sm hover:-translate-y-0.5 transition-transform"><div class="flex items-center gap-3"><span class="text-[10px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-mono font-bold">${shortTime}</span><span class="text-sm font-bold text-gray-700">${l.fileTitle}</span></div><span class="text-[10px] bg-sageBg text-accentSage px-2 py-1 rounded-full font-bold uppercase tracking-wider">${l.type}</span></div>`; }); } else { logHtml = '<div class="p-8 text-center text-xs text-gray-400 font-bold tracking-widest">目前尚無任何檔案存取紀錄</div>'; } document.getElementById('modalLogs').innerHTML = logHtml;
-      const modal = document.getElementById('scanModal'); const card = document.getElementById('scanModalCard'); modal.classList.remove('hidden'); setTimeout(() => { card.classList.remove('scale-95', 'opacity-0'); }, 50); lucide.createIcons();
+      var stu = globalStudents[seat];
+      if (!stu) {
+        alert('❌ 查無此學生座號：' + seat + '\n請確認該 QR Code 是否為本系統生成。');
+        if (html5QrcodeScanner) html5QrcodeScanner.resume();
+        return;
+      }
+      document.getElementById('modalName').innerText = stu.name || '未知';
+      document.getElementById('modalSeat').innerText = 'SEAT NO: ' + seat;
+      document.getElementById('modalAvatar').src = stu.avatarUrl || 'https://via.placeholder.com/150';
+      var groupHtml = '';
+      globalGroups.forEach(g => {
+        var isMember = stu.groups && stu.groups[g] === true;
+        groupHtml += `<label class="flex items-center gap-2 bg-white px-3 py-2.5 rounded-xl border ${isMember ? 'border-accentCobalt bg-blue-50/50' : 'border-gray-200'} cursor-pointer hover:bg-blue-50 transition-all shadow-sm"><input type="checkbox" ${isMember ? 'checked' : ''} onchange="toggleStudentCheckboxModal('${seat}', '${g}', this.checked)" class="w-4 h-4 text-accentCobalt rounded cursor-pointer"><span class="text-sm font-bold ${isMember ? 'text-accentCobalt' : 'text-gray-600'}">${g}</span></label>`;
+      });
+      document.getElementById('modalGroups').innerHTML = groupHtml || '<p class="text-xs text-gray-400 p-2 col-span-full">系統目前尚無任何身分組可供配置</p>';
+      var myLogs = globalLogs.filter(l => l.seat === seat);
+      var logHtml = '';
+      if (myLogs.length > 0) {
+        myLogs.forEach(l => {
+          var shortTime = l.time && l.time.split(' ')[1] ? l.time.split(' ')[1].substring(0, 5) : l.time;
+          logHtml += `<div class="bg-white p-3 rounded-xl border border-gray-100 flex justify-between items-center shadow-sm hover:-translate-y-0.5 transition-transform"><div class="flex items-center gap-3"><span class="text-[10px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-mono font-bold">${shortTime}</span><span class="text-sm font-bold text-gray-700">${l.fileTitle}</span></div><span class="text-[10px] bg-sageBg text-accentSage px-2 py-1 rounded-full font-bold uppercase tracking-wider">${l.type}</span></div>`;
+        });
+      } else {
+        logHtml = '<div class="p-8 text-center text-xs text-gray-400 font-bold tracking-widest">目前尚無任何檔案存取紀錄</div>';
+      }
+      document.getElementById('modalLogs').innerHTML = logHtml;
+      const modal = document.getElementById('scanModal');
+      const card = document.getElementById('scanModalCard');
+      modal.classList.remove('hidden');
+      setTimeout(() => { card.classList.remove('scale-95', 'opacity-0'); }, 50);
+      lucide.createIcons();
     }
-    function closeScanModal() { const card = document.getElementById('scanModalCard'); card.classList.add('scale-95', 'opacity-0'); setTimeout(() => { document.getElementById('scanModal').classList.add('hidden'); if(html5QrcodeScanner) html5QrcodeScanner.resume(); }, 300); }
-    function toggleStudentCheckboxModal(seat, groupName, isChecked) { var action = isChecked ? 'assign' : 'unassign'; if (!globalStudents[seat].groups) globalStudents[seat].groups = {}; if (isChecked) globalStudents[seat].groups[groupName] = true; else delete globalStudents[seat].groups[groupName]; safeFetch('/api/admin-groups', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action, seat: seat, groupName: groupName }) }).then(data => { if (!data.success) { alert('伺服器同步失敗'); loadAllData(); } else { loadAllData(false); openScanModal(seat); } }); }
+
+    function closeScanModal() {
+      const card = document.getElementById('scanModalCard');
+      card.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        document.getElementById('scanModal').classList.add('hidden');
+        if (html5QrcodeScanner) html5QrcodeScanner.resume();
+      }, 300);
+    }
+
+    function toggleStudentCheckboxModal(seat, groupName, isChecked) {
+      var action = isChecked ? 'assign' : 'unassign';
+      if (!globalStudents[seat].groups) globalStudents[seat].groups = {};
+      if (isChecked) globalStudents[seat].groups[groupName] = true;
+      else delete globalStudents[seat].groups[groupName];
+      safeFetch('/api/admin-groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: action, seat: seat, groupName: groupName })
+      }).then(data => {
+        if (!data.success) {
+          alert('伺服器同步失敗');
+          loadAllData();
+        } else {
+          loadAllData(false);
+          openScanModal(seat);
+        }
+      });
+    }
   </script>
 </body>
 </html>
