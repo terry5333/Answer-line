@@ -1,3 +1,4 @@
+
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import axios from 'axios';
 import { db } from './firebase';
@@ -25,12 +26,12 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
           contents: {
             type: "bubble", size: "kilo",
             body: {
-              type: "box", layout: "vertical", paddingAll: "28px", backgroundColor: "#FFFFFF",
+              type: "box", layout: "vertical", paddingAll: "28px", backgroundColor: "#FFFCF7",
               contents: [
-                { type: "text", text: "✦ Smart Education", color: "#4A8B6F", size: "xs", weight: "bold" },
+                { type: "text", text: "✦ Smart Education", color: "#A8895B", size: "xs", weight: "bold" },
                 { type: "text", text: "數位學生證", color: "#1E293B", size: "xl", weight: "bold", margin: "md" },
                 { type: "text", text: "點擊下方按鈕出示您的身分 QR Code 與權限資訊。", color: "#94A3B8", size: "xs", margin: "sm", wrap: true },
-                { type: "button", style: "primary", color: "#3A5FC4", margin: "xl", action: { type: "uri", label: "開啟身分卡", uri: LIFF_MEMBER_URL } }
+                { type: "button", style: "primary", color: "#B08D57", margin: "xl", action: { type: "uri", label: "開啟身分卡", uri: LIFF_MEMBER_URL } }
               ]
             }
           }
@@ -97,33 +98,33 @@ function sendFlexMessage(replyToken: string, token: string | undefined, titleTex
   const listItems = items.map(function(item: any) {
     const proxyUrl = `https://${host}/api/view?uid=${userId}&subj=${encodeURIComponent(subject)}&type=${encodeURIComponent(logType)}&title=${encodeURIComponent(item.title)}&url=${encodeURIComponent(item.url)}`;
     return {
-      type: "box", layout: "horizontal", spacing: "md", paddingAll: "18px", cornerRadius: "20px", backgroundColor: "#FFFFFF", alignItems: "center",
+      type: "box", layout: "horizontal", spacing: "md", paddingAll: "18px", cornerRadius: "20px", backgroundColor: "#FFFCF7", alignItems: "center",
       action: { type: "uri", label: "開啟檔案", uri: proxyUrl },
       contents: [
-        { type: "box", layout: "vertical", width: "4px", backgroundColor: "#4A8B6F", cornerRadius: "md", contents: [{ type: "filler" }] }, 
+        { type: "box", layout: "vertical", width: "4px", backgroundColor: "#A8895B", cornerRadius: "md", contents: [{ type: "filler" }] }, 
         { type: "text", text: "📄", flex: 0, size: "md", gravity: "center" },
         { type: "box", layout: "vertical", flex: 1, contents: [{ type: "text", text: item.title, weight: "bold", color: "#334155", size: "sm", wrap: true }] },
-        { type: "box", layout: "vertical", backgroundColor: "#EDF5F1", paddingStart: "12px", paddingEnd: "10px", paddingTop: "6px", paddingBottom: "6px", cornerRadius: "10px", flex: 0, contents: [{ type: "text", text: "開啟", color: "#4A8B6F", size: "xs", weight: "bold", align: "center" }] }
+        { type: "box", layout: "vertical", backgroundColor: "#F1E8D9", paddingStart: "12px", paddingEnd: "10px", paddingTop: "6px", paddingBottom: "6px", cornerRadius: "10px", flex: 0, contents: [{ type: "text", text: "開啟", color: "#A8895B", size: "xs", weight: "bold", align: "center" }] }
       ]
     };
   });
 
   const myGroupNames = Object.keys(studentGroups || {});
   const studentBadgeContents = myGroupNames.length > 0 
-    ? myGroupNames.map((g: string) => ({ type: "box", layout: "horizontal", backgroundColor: "#3A5FC4", paddingStart: "8px", paddingEnd: "8px", paddingTop: "3px", paddingBottom: "3px", cornerRadius: "6px", contents: [{ type: "text", text: g, color: "#FFFFFF", size: "xxs", weight: "bold", align: "center" }] }))
-    : [{ type: "box", layout: "horizontal", backgroundColor: "#64748B", paddingStart: "8px", paddingEnd: "8px", paddingTop: "3px", paddingBottom: "3px", cornerRadius: "6px", contents: [{ type: "text", text: "一般全體", color: "#FFFFFF", size: "xxs", weight: "bold", align: "center" }] }];
+    ? myGroupNames.map((g: string) => ({ type: "box", layout: "horizontal", backgroundColor: "#B08D57", paddingStart: "8px", paddingEnd: "8px", paddingTop: "3px", paddingBottom: "3px", cornerRadius: "6px", contents: [{ type: "text", text: g, color: "#FFFFFF", size: "xxs", weight: "bold", align: "center" }] }))
+    : [{ type: "box", layout: "horizontal", backgroundColor: "#9A8B75", paddingStart: "8px", paddingEnd: "8px", paddingTop: "3px", paddingBottom: "3px", cornerRadius: "6px", contents: [{ type: "text", text: "一般全體", color: "#FFFFFF", size: "xxs", weight: "bold", align: "center" }] }];
 
   const flexMessage = {
     type: "flex", altText: titleText,
     contents: {
       type: "bubble", size: "mega",
       body: {
-        type: "box", layout: "vertical", paddingAll: "0px", backgroundColor: "#F4F7F6",
+        type: "box", layout: "vertical", paddingAll: "0px", backgroundColor: "#F6F1E8",
         contents: [
-          { type: "box", layout: "vertical", paddingAll: "24px", backgroundColor: "#FFFFFF", contents: [
-              { type: "box", layout: "horizontal", contents: [{ type: "text", text: "✦ Smart Education", color: "#4A8B6F", size: "xs", weight: "bold" }, { type: "text", text: logType, color: "#D4654A", size: "xs", weight: "bold", align: "end" }] },
+          { type: "box", layout: "vertical", paddingAll: "24px", backgroundColor: "#FFFCF7", contents: [
+              { type: "box", layout: "horizontal", contents: [{ type: "text", text: "✦ Smart Education", color: "#A8895B", size: "xs", weight: "bold" }, { type: "text", text: logType, color: "#B08D57", size: "xs", weight: "bold", align: "end" }] },
               { type: "text", text: titleText, color: "#0F172A", size: "xxl", weight: "bold", margin: "md" },
-              { type: "box", layout: "vertical", backgroundColor: "#F8FAFC", paddingAll: "12px", cornerRadius: "14px", margin: "lg", spacing: "sm", contents: [
+              { type: "box", layout: "vertical", backgroundColor: "#F8F3EA", paddingAll: "12px", cornerRadius: "14px", margin: "lg", spacing: "sm", contents: [
                   { type: "text", text: "👤 目前已認證的身分權限：", color: "#64748B", size: "xxs", weight: "bold" }, 
                   // 🔥 核心防禦：已經徹底拿掉這裡的 wrap: true，絕對不會再報錯了！
                   { type: "box", layout: "horizontal", spacing: "sm", contents: studentBadgeContents }
