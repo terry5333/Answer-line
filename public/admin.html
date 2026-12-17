@@ -155,172 +155,233 @@
 
     <main class="px-8 pb-20">
 
-      <!-- ================= 訊息推播與全體選單更新專區 ================= -->
-      <div id="tab-messaging" class="hidden fade-up space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- ================= 分離區域：圖文選單管理 + 廣播訊息專區 ================= -->
+      <div id="tab-messaging" class="hidden fade-up space-y-8">
 
-          <!-- 左側：幫所有人更新最新圖文選單 -->
-          <div class="lg:col-span-5 glass-card p-8 space-y-6">
+        <!-- 區域一：圖文選單管理（主選單／社會選單／課本選單 + 推播） -->
+        <section class="glass-card p-8 space-y-6">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-black/5 pb-5">
             <div class="flex items-center gap-3">
               <div class="p-2.5 bg-white rounded-xl shadow-sm text-accentCobalt">
                 <i data-lucide="layout-grid" class="w-5 h-5"></i>
               </div>
               <div>
-                <h2 class="font-serif italic text-2xl text-textMain">Rich Menu Sync</h2>
-                <p class="text-xs text-textMuted font-bold">幫所有已綁定學生套用最新圖文選單</p>
+                <h2 class="font-serif italic text-2xl text-textMain">圖文選單區域（主選單／社會選單／課本選單）</h2>
+                <p class="text-xs text-textMuted font-bold">已綁定 LINE 學生人數：<span id="boundStudentCountText" class="font-mono font-bold text-accentCobalt">0</span> 人｜支援填入 ID 預覽、套用與「＋推播」</p>
               </div>
             </div>
-
-            <div class="bg-white/60 border border-white rounded-2xl p-4 text-xs text-textMuted space-y-1.5">
-              <p class="font-bold text-textMain">目前可批次更新對象：</p>
-              <p>已綁定 LINE 的學生人數：<span id="boundStudentCountText" class="font-mono font-bold text-accentCobalt">0</span> 人</p>
-              <p class="text-[11px]">會將指定的 <code class="font-mono">richMenuId</code> 批次綁定至上述所有使用者的個人化圖文選單。</p>
-            </div>
-
-            <div class="space-y-2">
-              <label class="text-xs font-bold text-textMain block pl-1">最新 Rich Menu ID</label>
-              <input
-                type="text"
-                id="targetRichMenuId"
-                class="themed-input w-full p-3.5 text-sm font-mono font-bold"
-                placeholder="例如: richmenu-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-              >
-            </div>
-
             <button
-              id="btnSyncAllRichMenu"
-              onclick="syncRichMenuForAll()"
-              class="btn-primary w-full py-4 text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2"
+              id="btnAutoSyncAllMenus"
+              type="button"
+              onclick="autoSyncAllMenus()"
+              class="py-3 px-4 rounded-xl text-xs font-bold bg-white/90 text-accentCobalt border border-white hover:bg-white transition-all shadow-sm flex items-center gap-2"
             >
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              <span>幫所有人更新最新選單</span>
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>一鍵自動抓取並更新三款選單</span>
             </button>
-
-            <div id="richMenuSyncResult" class="hidden text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white"></div>
           </div>
 
-          <!-- 右側：發送 JSON Flex Message 專區 -->
-          <div class="lg:col-span-7 glass-card p-8 space-y-6">
-            <div class="flex flex-wrap justify-between items-center gap-3">
-              <div class="flex items-center gap-3">
-                <div class="p-2.5 bg-white rounded-xl shadow-sm text-accentSage">
-                  <i data-lucide="send" class="w-5 h-5"></i>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 主選單 -->
+            <div class="bg-white/75 border border-white rounded-2xl p-5 space-y-4 shadow-sm flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-textMain">主選單</span>
+                  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#EDF1FB] text-accentCobalt">MAIN</span>
                 </div>
-                <div>
-                  <h2 class="font-serif italic text-2xl text-textMain">Flex Message Broadcaster</h2>
-                  <p class="text-xs text-textMuted font-bold">支援 JSON Flex Message 並勾選身分組或指定人選</p>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button
-                  type="button"
-                  onclick="fillSampleFlexJson()"
-                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/80 border border-white hover:bg-white transition-all shadow-sm"
-                >
-                  填入範例卡片
-                </button>
-                <button
-                  type="button"
-                  onclick="formatFlexJson()"
-                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/80 border border-white hover:bg-white transition-all shadow-sm"
-                >
-                  格式化 JSON
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="md:col-span-1">
-                <label class="text-xs font-bold text-textMain block mb-1.5 pl-1">替代文字 (altText)</label>
                 <input
                   type="text"
-                  id="flexAltText"
-                  class="themed-input w-full p-3 text-sm font-bold"
-                  value="SmartEdu 重要通知"
-                  placeholder="通知列顯示文字"
+                  id="menuId-main"
+                  class="themed-input w-full p-3 text-xs font-mono font-bold"
+                  placeholder="輸入主選單 richMenuId..."
                 >
-              </div>
-              <div class="md:col-span-2 flex items-end">
-                <label class="w-full bg-white/80 border border-white rounded-2xl px-4 py-3 flex items-center gap-3 cursor-pointer select-none shadow-sm">
-                  <input
-                    type="checkbox"
-                    id="chkSendToAll"
-                    onchange="updateRecipientSummary()"
-                    class="w-4 h-4 rounded text-accentCobalt cursor-pointer"
-                  >
-                  <span class="text-sm font-bold text-textMain">發送給所有已綁定學生（全體）</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- 勾選身分組 -->
-            <div class="space-y-2">
-              <label class="text-xs font-bold text-textMain block pl-1">勾選身分組（可複選）</label>
-              <div id="msgGroupsContainer" class="flex flex-wrap gap-2 p-3.5 rounded-2xl bg-white/60 border border-white min-h-[52px] items-center">
-                <span class="text-xs text-textMuted">載入身分組中...</span>
-              </div>
-            </div>
-
-            <!-- 勾選指定人選 -->
-            <div class="space-y-2">
-              <div class="flex flex-wrap justify-between items-center gap-2 pl-1">
-                <label class="text-xs font-bold text-textMain">勾選指定人選（僅列出已綁定 LINE 之學生）</label>
-                <div class="flex items-center gap-2">
-                  <input
-                    type="text"
-                    id="recipientSearchInput"
-                    oninput="renderRecipientCheckboxes()"
-                    class="themed-input px-3 py-1.5 text-xs font-bold w-40"
-                    placeholder="搜尋座號或姓名..."
-                  >
-                  <button
-                    type="button"
-                    onclick="selectAllVisibleRecipients(true)"
-                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/80 border border-white hover:bg-white"
-                  >
-                    全選
-                  </button>
-                  <button
-                    type="button"
-                    onclick="selectAllVisibleRecipients(false)"
-                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/80 border border-white hover:bg-white"
-                  >
-                    清空
-                  </button>
+                <div id="menuPreviewBox-main" class="w-full aspect-[2500/1686] rounded-xl bg-black/5 border border-dashed border-black/15 flex items-center justify-center overflow-hidden">
+                  <span class="text-xs text-textMuted">尚未預覽主選單圖片</span>
                 </div>
               </div>
-              <div id="msgRecipientsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-white/60 border border-white max-h-[210px] overflow-y-auto">
-                <span class="text-xs text-textMuted col-span-full py-4 text-center">載入名單中...</span>
+              <div class="grid grid-cols-3 gap-2 pt-2">
+                <button type="button" onclick="previewMenu('main', '主選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-white border border-gray-200 hover:bg-gray-50 transition-all">預覽</button>
+                <button type="button" onclick="applySingleMenu('main', '主選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-textMain text-white hover:opacity-90 transition-all">更新全體</button>
+                <button type="button" onclick="pushMenuNotification('main', '主選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-accentSage text-white hover:opacity-90 transition-all">＋推播</button>
               </div>
             </div>
 
-            <!-- JSON Flex Message 編輯區 -->
-            <div class="space-y-2">
-              <div class="flex justify-between items-center pl-1">
-                <label class="text-xs font-bold text-textMain">Flex Message JSON（支援 bubble / carousel 或直接貼上 contents 物件）</label>
-                <span id="recipientSummaryBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#EDF1FB] text-accentCobalt">已選取 0 人</span>
+            <!-- 社會選單 -->
+            <div class="bg-white/75 border border-white rounded-2xl p-5 space-y-4 shadow-sm flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-textMain">社會選單</span>
+                  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#FEF4E8] text-accentSaffron">SOCIAL</span>
+                </div>
+                <input
+                  type="text"
+                  id="menuId-social"
+                  class="themed-input w-full p-3 text-xs font-mono font-bold"
+                  placeholder="輸入社會選單 richMenuId..."
+                >
+                <div id="menuPreviewBox-social" class="w-full aspect-[2500/1686] rounded-xl bg-black/5 border border-dashed border-black/15 flex items-center justify-center overflow-hidden">
+                  <span class="text-xs text-textMuted">尚未預覽社會選單圖片</span>
+                </div>
               </div>
-              <textarea
-                id="flexJsonInput"
-                rows="12"
-                class="themed-input w-full p-4 text-xs font-mono leading-relaxed"
-                placeholder='{"type":"bubble","body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"測試推播","weight":"bold","size":"lg"}]}}'
-              ></textarea>
+              <div class="grid grid-cols-3 gap-2 pt-2">
+                <button type="button" onclick="previewMenu('social', '社會選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-white border border-gray-200 hover:bg-gray-50 transition-all">預覽</button>
+                <button type="button" onclick="applySingleMenu('social', '社會選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-textMain text-white hover:opacity-90 transition-all">更新全體</button>
+                <button type="button" onclick="pushMenuNotification('social', '社會選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-accentSage text-white hover:opacity-90 transition-all">＋推播</button>
+              </div>
             </div>
 
-            <button
-              id="btnSendFlexMessage"
-              onclick="sendFlexBroadcast()"
-              class="btn-primary w-full py-4 text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2"
-            >
-              <i data-lucide="send" class="w-4 h-4"></i>
-              <span>立即發送 JSON Flex Message</span>
-            </button>
-
-            <div id="flexSendResult" class="hidden text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white"></div>
+            <!-- 課本選單 -->
+            <div class="bg-white/75 border border-white rounded-2xl p-5 space-y-4 shadow-sm flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-textMain">課本選單</span>
+                  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#EDF5F1] text-accentSage">TEXTBOOK</span>
+                </div>
+                <input
+                  type="text"
+                  id="menuId-textbook"
+                  class="themed-input w-full p-3 text-xs font-mono font-bold"
+                  placeholder="輸入課本選單 richMenuId..."
+                >
+                <div id="menuPreviewBox-textbook" class="w-full aspect-[2500/1686] rounded-xl bg-black/5 border border-dashed border-black/15 flex items-center justify-center overflow-hidden">
+                  <span class="text-xs text-textMuted">尚未預覽課本選單圖片</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-2">
+                <button type="button" onclick="previewMenu('textbook', '課本選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-white border border-gray-200 hover:bg-gray-50 transition-all">預覽</button>
+                <button type="button" onclick="applySingleMenu('textbook', '課本選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-textMain text-white hover:opacity-90 transition-all">更新全體</button>
+                <button type="button" onclick="pushMenuNotification('textbook', '課本選單')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-accentSage text-white hover:opacity-90 transition-all">＋推播</button>
+              </div>
+            </div>
           </div>
 
-        </div>
+          <div id="richMenuSyncResult" class="hidden text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white"></div>
+        </section>
+
+        <!-- 區域二：廣播訊息專區 -->
+        <section class="glass-card p-8 space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-black/5 pb-5">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 bg-white rounded-xl shadow-sm text-accentSage">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-serif italic text-2xl text-textMain">廣播訊息專區（JSON Flex Message）</h2>
+                <p class="text-xs text-textMuted font-bold">先選對象模式：所有人、依身分組、特定人選（含頭像顯示）</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                onclick="fillSampleFlexJson()"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/80 border border-white hover:bg-white transition-all shadow-sm"
+              >
+                填入範例卡片
+              </button>
+              <button
+                type="button"
+                onclick="formatFlexJson()"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/80 border border-white hover:bg-white transition-all shadow-sm"
+              >
+                格式化 JSON
+              </button>
+            </div>
+          </div>
+
+          <!-- 1. 所有人 -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-textMain block pl-1">一、所有人</label>
+            <label class="w-full bg-white/85 border border-white rounded-2xl px-4 py-3 flex items-center gap-3 cursor-pointer select-none shadow-sm">
+              <input
+                type="checkbox"
+                id="chkSendToAll"
+                onchange="updateRecipientSummary()"
+                class="w-4 h-4 rounded text-accentCobalt cursor-pointer"
+              >
+              <span class="text-sm font-bold text-textMain">發送給所有已綁定 LINE 的學生（全體）</span>
+            </label>
+          </div>
+
+          <!-- 2. 依身分組 -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-textMain block pl-1">二、依身分組（可複選）</label>
+            <div id="msgGroupsContainer" class="flex flex-wrap gap-2 p-3.5 rounded-2xl bg-white/65 border border-white min-h-[52px] items-center">
+              <span class="text-xs text-textMuted">載入身分組中...</span>
+            </div>
+          </div>
+
+          <!-- 3. 特定人選（附頭像） -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2 pl-1">
+              <label class="text-xs font-bold text-textMain">三、特定人選（已綁定 LINE 學生，顯示頭像）</label>
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  id="recipientSearchInput"
+                  oninput="renderRecipientCheckboxes()"
+                  class="themed-input px-3 py-1.5 text-xs font-bold w-44"
+                  placeholder="搜尋座號或姓名..."
+                >
+                <button
+                  type="button"
+                  onclick="selectAllVisibleRecipients(true)"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/80 border border-white hover:bg-white"
+                >
+                  全選
+                </button>
+                <button
+                  type="button"
+                  onclick="selectAllVisibleRecipients(false)"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/80 border border-white hover:bg-white"
+                >
+                  清空
+                </button>
+              </div>
+            </div>
+            <div id="msgRecipientsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 p-3.5 rounded-2xl bg-white/65 border border-white max-h-[240px] overflow-y-auto">
+              <span class="text-xs text-textMuted col-span-full py-4 text-center">載入名單中...</span>
+            </div>
+          </div>
+
+          <!-- 替代文字與 JSON Flex Message -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-1">
+              <label class="text-xs font-bold text-textMain block mb-1.5 pl-1">替代文字 (altText)</label>
+              <input
+                type="text"
+                id="flexAltText"
+                class="themed-input w-full p-3 text-sm font-bold"
+                value="SmartEdu 重要通知"
+                placeholder="通知列顯示文字"
+              >
+            </div>
+            <div class="md:col-span-2 flex items-end justify-end">
+              <span id="recipientSummaryBadge" class="text-xs font-bold px-4 py-2 rounded-full bg-[#EDF1FB] text-accentCobalt">預計發送 0 人</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-textMain block pl-1">Flex Message JSON（支援 bubble / carousel 或直接貼上 contents 物件）</label>
+            <textarea
+              id="flexJsonInput"
+              rows="11"
+              class="themed-input w-full p-4 text-xs font-mono leading-relaxed"
+              placeholder='{"type":"bubble","body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"測試推播","weight":"bold","size":"lg"}]}}'
+            ></textarea>
+          </div>
+
+          <button
+            id="btnSendFlexMessage"
+            onclick="sendFlexBroadcast()"
+            class="btn-primary w-full py-4 text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2"
+          >
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>立即發送 JSON Flex Message</span>
+          </button>
+
+          <div id="flexSendResult" class="hidden text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white"></div>
+        </section>
+
       </div>
 
       <!-- ================= 大數據戰情儀表板 (Data Analysis) ================= -->
@@ -558,7 +619,126 @@
       lucide.createIcons();
     }
 
-    // ================= 全體更新選單與發送訊息專區邏輯 =================
+    // ================= 圖文選單區域邏輯 =================
+    function setMenuResult(type, message) {
+      const box = document.getElementById('richMenuSyncResult');
+      if (!box) return;
+      box.classList.remove('hidden');
+      if (type === 'ok') {
+        box.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage whitespace-pre-line';
+      } else if (type === 'err') {
+        box.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra whitespace-pre-line';
+      } else {
+        box.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted whitespace-pre-line';
+      }
+      box.innerText = message;
+    }
+
+    async function previewMenu(slotKey, label) {
+      const input = document.getElementById(`menuId-${slotKey}`);
+      const box = document.getElementById(`menuPreviewBox-${slotKey}`);
+      const richMenuId = (input?.value || '').trim();
+      if (!richMenuId) {
+        alert(`請先輸入「${label}」的 Rich Menu ID`);
+        return;
+      }
+      if (box) box.innerHTML = '<span class="text-xs text-textMuted">載入預覽中...</span>';
+
+      const data = await safeFetch('/api/admin-line', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'previewRichMenu', richMenuId })
+      });
+
+      if (data.success && data.dataUrl && box) {
+        box.innerHTML = `<img src="${data.dataUrl}" alt="${escapeHtml(label)}" class="w-full h-full object-contain bg-white">`;
+      } else {
+        if (box) box.innerHTML = '<span class="text-xs text-accentTerra">預覽失敗</span>';
+        alert(`預覽「${label}」失敗：` + (data.message || '未知錯誤'));
+      }
+    }
+
+    async function applySingleMenu(slotKey, label) {
+      const richMenuId = (document.getElementById(`menuId-${slotKey}`)?.value || '').trim();
+      if (!richMenuId) {
+        alert(`請先輸入「${label}」的 Rich Menu ID`);
+        return;
+      }
+      if (!confirm(`確定要幫所有已綁定學生更新「${label}」為：\n${richMenuId} ？`)) {
+        return;
+      }
+
+      setMenuResult('info', `正在更新「${label}」給所有已綁定學生...`);
+      const data = await safeFetch('/api/admin-line', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'syncRichMenu', richMenuId })
+      });
+
+      if (data.success) {
+        setMenuResult('ok', `✅ 「${label}」更新完成！共為 ${data.totalUsers} 位學生套用（分 ${data.batches} 批送出）。`);
+      } else {
+        setMenuResult('err', `❌ 「${label}」更新失敗：${data.message || '未知錯誤'}`);
+      }
+    }
+
+    async function pushMenuNotification(slotKey, label) {
+      const richMenuId = (document.getElementById(`menuId-${slotKey}`)?.value || '').trim();
+      if (!confirm(`確定要推播「${label}已更新」通知給所有已綁定 LINE 的學生嗎？`)) {
+        return;
+      }
+
+      setMenuResult('info', `正在推播「${label}」更新通知...`);
+      const data = await safeFetch('/api/admin-line', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'notifyMenuUpdated', menuLabel: label, richMenuId })
+      });
+
+      if (data.success) {
+        setMenuResult('ok', `✅ 「${label}」通知已推播給 ${data.sentCount} / ${data.targetRecipients} 位學生。`);
+      } else {
+        setMenuResult('err', `⚠️ 通知推播異常（成功 ${data.sentCount || 0}、失敗 ${data.failedCount || 0}）：${data.message || ''}`);
+      }
+    }
+
+    async function autoSyncAllMenus() {
+      const btn = document.getElementById('btnAutoSyncAllMenus');
+      if (!confirm('確定要自動抓取最新的「主選單、社會選單、課本選單」並批次套用給所有已綁定學生嗎？')) {
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      setMenuResult('info', '正在抓取最新三款選單並批次更新中，請稍候...');
+
+      const data = await safeFetch('/api/admin-line', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'autoSyncMenus' })
+      });
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+
+      if (data.success) {
+        if (Array.isArray(data.applied)) {
+          data.applied.forEach(item => {
+            if (item.key.includes('主選單') && document.getElementById('menuId-main')) document.getElementById('menuId-main').value = item.richMenuId;
+            if (item.key.includes('社會') && document.getElementById('menuId-social')) document.getElementById('menuId-social').value = item.richMenuId;
+            if (item.key.includes('課本') && document.getElementById('menuId-textbook')) document.getElementById('menuId-textbook').value = item.richMenuId;
+          });
+        }
+        const appliedList = Array.isArray(data.applied) && data.applied.length > 0
+          ? '\n' + data.applied.map(item => `• ${item.key}：${item.name} (${item.richMenuId})`).join('\n')
+          : '';
+        setMenuResult('ok', `✅ 自動更新完成！共處理 ${data.totalUsers} 位學生。${appliedList}`);
+      } else {
+        setMenuResult('err', `❌ 自動更新失敗：${data.message || '未知錯誤'}`);
+      }
+    }
+
+    // ================= 廣播訊息專區邏輯 =================
     function renderMessagingControls() {
       const boundCount = Object.values(globalStudents).filter(
         (stu) => stu && typeof stu === 'object' && stu.lineId
@@ -624,10 +804,18 @@
       }
       container.innerHTML = list.map(([seat, stu]) => {
         const checked = selectedMsgSeats.has(seat);
+        const initial = escapeHtml((stu.name || '未').charAt(0));
+        const avatarHtml = stu.avatarUrl
+          ? `<img src="${escapeHtmlAttr(stu.avatarUrl)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" class="w-7 h-7 rounded-full object-cover border border-white shrink-0"><span class="hidden w-7 h-7 rounded-full bg-gray-100 text-[11px] font-black text-textMuted items-center justify-center shrink-0">${initial}</span>`
+          : `<span class="flex w-7 h-7 rounded-full bg-gray-100 text-[11px] font-black text-textMuted items-center justify-center shrink-0">${initial}</span>`;
+
         return `<label class="bg-white/90 border border-white px-3 py-2 rounded-xl flex items-center gap-2.5 cursor-pointer select-none shadow-sm hover:bg-white">
-          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMsgSeat('${escapeHtmlAttr(seat)}', this.checked)" class="w-4 h-4 rounded text-accentCobalt cursor-pointer">
-          <span class="text-xs font-mono text-textMuted">[${escapeHtml(seat)}]</span>
-          <span class="text-xs font-bold text-textMain truncate">${escapeHtml(stu.name || '未知')}</span>
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMsgSeat('${escapeHtmlAttr(seat)}', this.checked)" class="w-4 h-4 rounded text-accentCobalt cursor-pointer shrink-0">
+          ${avatarHtml}
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-textMain truncate">${escapeHtml(stu.name || '未知')}</p>
+            <p class="text-[10px] font-mono text-textMuted truncate">${escapeHtml(seat)}</p>
+          </div>
         </label>`;
       }).join('');
     }
@@ -705,43 +893,6 @@
         return parsed.contents;
       }
       return parsed;
-    }
-
-    async function syncRichMenuForAll() {
-      const richMenuId = (document.getElementById('targetRichMenuId')?.value || '').trim();
-      const resultBox = document.getElementById('richMenuSyncResult');
-      const btn = document.getElementById('btnSyncAllRichMenu');
-
-      if (!richMenuId) {
-        alert('請先輸入要套用的 Rich Menu ID');
-        return;
-      }
-      if (!confirm(`確定要幫所有已綁定 LINE 的學生批次更新圖文選單為：\n${richMenuId} ？`)) {
-        return;
-      }
-
-      btn.disabled = true;
-      btn.classList.add('opacity-60');
-      resultBox.classList.remove('hidden');
-      resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted';
-      resultBox.innerText = '正在批次更新圖文選單中，請稍候...';
-
-      const data = await safeFetch('/api/admin-line', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'syncRichMenu', richMenuId })
-      });
-
-      btn.disabled = false;
-      btn.classList.remove('opacity-60');
-
-      if (data.success) {
-        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage';
-        resultBox.innerText = `✅ 更新完成！共為 ${data.totalUsers} 位學生套用選單（分 ${data.batches} 批送出）。`;
-      } else {
-        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra';
-        resultBox.innerText = `❌ 更新失敗：${data.message || '未知錯誤'}`;
-      }
     }
 
     async function sendFlexBroadcast() {
