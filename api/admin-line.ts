@@ -34,6 +34,244 @@ async function linkRichMenuBatch(
   }
 }
 
+async function getBoundUserIds(): Promise<string[]> {
+  const studentsSnap = await db.ref('students').once('value');
+  const studentsVal = studentsSnap.exists() ? studentsSnap.val() : {};
+
+  const rawIds: string[] = [];
+  Object.values(studentsVal).forEach((stu: any) => {
+    if (stu && typeof stu === 'object' && stu.lineId) {
+      rawIds.push(String(stu.lineId).trim());
+    }
+  });
+
+  return Array.from(new Set(rawIds.filter(Boolean)));
+}
+
+async function applyRichMenuToUsers(richMenuId: string, userIds: string[], token: string): Promise<number> {
+  const chunkSize = 500;
+  let batches = 0;
+  for (let i = 0; i < userIds.length; i += chunkSize) {
+    const chunk = userIds.slice(i, i + chunkSize);
+    await linkRichMenuBatch(richMenuId, chunk, token);
+    batches += 1;
+    if (i + chunkSize < userIds.length) {
+      await sleep(150);
+    }
+  }
+  return batches;
+}
+
+function detectLatestThreeMenus(richmenus: any[]): {
+  main?: any;
+  social?: any;
+  textbook?: any;
+} {
+  let main: any;
+  let social: any;
+  let textbook: any;
+
+  for (const menu of richmenus) {
+    const label = `${menu?.name || ''} ${menu?.chatBarText || ''}`.trim().toLowerCase();
+    if (label.includes('主選單') || label.includes('main')) {
+      main = menu;
+    }
+    if (label.includes('社會') || label.includes('social')) {
+      social = menu;
+    }
+    if (label.includes('課本') || label.includes('textbook')) {
+      textbook = menu;
+    }
+  }
+
+  const usedIds = new Set([main?.richMenuId, social?.richMenuId, textbook?.richMenuId].filter(Boolean));
+  const remaining = richmenus.filter((m) => !usedIds.has(m?.richMenuId));
+
+  if (!main && remaining.length > 0) main = remaining.pop();
+  if (!social && remaining.length > 0) social = remaining.pop();
+  if (!textbook && remaining.length > 0) textbook = remaining.pop();
+
+  return { main, social, textbook };
+}
+
+async function handlePreviewRichMenu(req: VercelRequest, res: VercelResponse, token: string) {
+  const { richMenuId } = req.body as { richMenuId?: string };
+  if (!richMenuId || !richMenuId.trim()) {
+    return res.status(400).json({ success: false, message: '請提供 richMenuId' });
+  }
+
+  try {
+    const cleanId = richMenuId.trim();
+    const imgRes = await axios.get(
+      `https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(cleanId)}/content`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'arraybuffer',
+      }
+    );
+
+    const contentType = imgRes.headers['content-type'] || 'image/png';
+    const base64 = Buffer.from(imgRes.data).toString('base64');
+
+    return res.status(200).json({
+      success: true,
+      richMenuId: cleanId,
+      dataUrl: `data:${contentType};base64,${base64}`,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.response?.data?.message || error?.message || '取得圖文選單預覽失敗',
+    });
+  }
+}
+
+async function deliverMessagesToUsers(
+  userIds: string[],
+  messages: any[],
+  token: string
+): Promise<{ sentCount: number; failedCount: number; errors: string[] }> {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+
+  let sentCount = 0;
+  let failedCount = 0;
+  const errors: string[] = [];
+
+  if (userIds.length <= 100) {
+    for (const uid of userIds) {
+      try {
+        await axios.post(
+          'https://api.line.me/v2/bot/message/push',
+          { to: uid, messages },
+          { headers }
+        );
+        sentCount += 1;
+      } catch (err: any) {
+        failedCount += 1;
+        errors.push(`${uid}: ${err?.response?.data?.message || err?.message || '發送失敗'}`);
+      }
+      await sleep(50);
+    }
+  } else {
+    const chunkSize = 500;
+    for (let i = 0; i < userIds.length; i += chunkSize) {
+      const batch = userIds.slice(i, i + chunkSize);
+      try {
+        await axios.post(
+          'https://api.line.me/v2/bot/message/multicast',
+          { to: batch, messages },
+          { headers }
+        );
+        sentCount += batch.length;
+      } catch (err: any) {
+        failedCount += batch.length;
+        errors.push(`批次 ${Math.floor(i / chunkSize) + 1}: ${err?.response?.data?.message || err?.message || '群發失敗'}`);
+      }
+      if (i + chunkSize < userIds.length) {
+        await sleep(150);
+      }
+    }
+  }
+
+  return { sentCount, failedCount, errors };
+}
+
+async function handleNotifyMenuUpdated(req: VercelRequest, res: VercelResponse, token: string) {
+  const { menuLabel, richMenuId } = req.body as { menuLabel?: string; richMenuId?: string };
+
+  try {
+    const uniqueUserIds = await getBoundUserIds();
+    if (uniqueUserIds.length === 0) {
+      return res.status(400).json({ success: false, message: '目前沒有已綁定 LINE 的學生可推播' });
+    }
+
+    const labelText = (menuLabel && menuLabel.trim()) || '圖文選單';
+    const noticeText = `🔔 系統通知\n「${labelText}」已更新為最新版本，請重新開啟聊天室查看最新功能選單。`;
+    const result = await deliverMessagesToUsers(
+      uniqueUserIds,
+      [{ type: 'text', text: noticeText }],
+      token
+    );
+
+    return res.status(200).json({
+      success: result.failedCount === 0,
+      richMenuId: richMenuId || '',
+      targetRecipients: uniqueUserIds.length,
+      sentCount: result.sentCount,
+      failedCount: result.failedCount,
+      errors: result.errors.slice(0, 10),
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || '推播選單更新通知失敗',
+    });
+  }
+}
+
+async function handleAutoSyncMenus(res: VercelResponse, token: string) {
+  try {
+    const listRes = await axios.get('https://api.line.me/v2/bot/richmenu/list', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const richmenus = Array.isArray(listRes.data?.richmenus) ? listRes.data.richmenus : [];
+    if (richmenus.length === 0) {
+      return res.status(400).json({ success: false, message: 'LINE 帳號中找不到任何圖文選單' });
+    }
+
+    const { main, social, textbook } = detectLatestThreeMenus(richmenus);
+    const uniqueUserIds = await getBoundUserIds();
+
+    if (uniqueUserIds.length === 0) {
+      return res.status(200).json({
+        success: true,
+        totalUsers: 0,
+        detected: {
+          main: main?.richMenuId || null,
+          social: social?.richMenuId || null,
+          textbook: textbook?.richMenuId || null,
+        },
+        message: '已抓到選單，但目前沒有已綁定 lineId 的學生名單',
+      });
+    }
+
+    const applied: Array<{ key: string; name: string; richMenuId: string; batches: number }> = [];
+    const targets = [
+      { key: '社會選單', menu: social },
+      { key: '課本選單', menu: textbook },
+      { key: '主選單', menu: main },
+    ];
+
+    for (const item of targets) {
+      if (item.menu?.richMenuId) {
+        const batches = await applyRichMenuToUsers(item.menu.richMenuId, uniqueUserIds, token);
+        applied.push({
+          key: item.key,
+          name: item.menu.name || item.menu.chatBarText || item.key,
+          richMenuId: item.menu.richMenuId,
+          batches,
+        });
+        await sleep(150);
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      totalUsers: uniqueUserIds.length,
+      applied,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.response?.data?.message || error?.message || '自動抓取並更新選單失敗',
+    });
+  }
+}
+
 async function handleSyncRichMenu(req: VercelRequest, res: VercelResponse, token: string) {
   const { richMenuId } = req.body as { richMenuId?: string };
 
@@ -42,17 +280,7 @@ async function handleSyncRichMenu(req: VercelRequest, res: VercelResponse, token
   }
 
   try {
-    const studentsSnap = await db.ref('students').once('value');
-    const studentsVal = studentsSnap.exists() ? studentsSnap.val() : {};
-
-    const rawIds: string[] = [];
-    Object.values(studentsVal).forEach((stu: any) => {
-      if (stu && typeof stu === 'object' && stu.lineId) {
-        rawIds.push(String(stu.lineId).trim());
-      }
-    });
-
-    const uniqueUserIds = Array.from(new Set(rawIds.filter(Boolean)));
+    const uniqueUserIds = await getBoundUserIds();
     if (uniqueUserIds.length === 0) {
       return res.status(200).json({
         success: true,
@@ -62,16 +290,7 @@ async function handleSyncRichMenu(req: VercelRequest, res: VercelResponse, token
       });
     }
 
-    const chunkSize = 500;
-    let batches = 0;
-    for (let i = 0; i < uniqueUserIds.length; i += chunkSize) {
-      const chunk = uniqueUserIds.slice(i, i + chunkSize);
-      await linkRichMenuBatch(richMenuId.trim(), chunk, token);
-      batches += 1;
-      if (i + chunkSize < uniqueUserIds.length) {
-        await sleep(150);
-      }
-    }
+    const batches = await applyRichMenuToUsers(richMenuId.trim(), uniqueUserIds, token);
 
     return res.status(200).json({
       success: true,
@@ -145,58 +364,15 @@ async function handleSendFlex(req: VercelRequest, res: VercelResponse, token: st
       contents: flexContents,
     };
 
-    const headers = {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    };
-
-    let sentCount = 0;
-    let failedCount = 0;
-    const errors: string[] = [];
-
-    if (uniqueUserIds.length <= 100) {
-      for (const uid of uniqueUserIds) {
-        try {
-          await axios.post(
-            'https://api.line.me/v2/bot/message/push',
-            { to: uid, messages: [messagePayload] },
-            { headers }
-          );
-          sentCount += 1;
-        } catch (err: any) {
-          failedCount += 1;
-          errors.push(`${uid}: ${err?.response?.data?.message || err?.message || '發送失敗'}`);
-        }
-        await sleep(50);
-      }
-    } else {
-      const chunkSize = 500;
-      for (let i = 0; i < uniqueUserIds.length; i += chunkSize) {
-        const batch = uniqueUserIds.slice(i, i + chunkSize);
-        try {
-          await axios.post(
-            'https://api.line.me/v2/bot/message/multicast',
-            { to: batch, messages: [messagePayload] },
-            { headers }
-          );
-          sentCount += batch.length;
-        } catch (err: any) {
-          failedCount += batch.length;
-          errors.push(`批次 ${Math.floor(i / chunkSize) + 1}: ${err?.response?.data?.message || err?.message || '群發失敗'}`);
-        }
-        if (i + chunkSize < uniqueUserIds.length) {
-          await sleep(150);
-        }
-      }
-    }
+    const result = await deliverMessagesToUsers(uniqueUserIds, [messagePayload], token);
 
     return res.status(200).json({
-      success: failedCount === 0,
+      success: result.failedCount === 0,
       targetRecipients: uniqueUserIds.length,
       matchedSeatsCount: matchedSeats.length,
-      sentCount,
-      failedCount,
-      errors: errors.slice(0, 10),
+      sentCount: result.sentCount,
+      failedCount: result.failedCount,
+      errors: result.errors.slice(0, 10),
     });
   } catch (error: any) {
     return res.status(500).json({
@@ -218,6 +394,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const { action } = (req.body || {}) as { action?: string };
 
+  if (action === 'previewRichMenu') {
+    return handlePreviewRichMenu(req, res, token);
+  }
+  if (action === 'notifyMenuUpdated') {
+    return handleNotifyMenuUpdated(req, res, token);
+  }
+  if (action === 'autoSyncMenus') {
+    return handleAutoSyncMenus(res, token);
+  }
   if (action === 'syncRichMenu') {
     return handleSyncRichMenu(req, res, token);
   }
