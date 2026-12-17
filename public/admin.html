@@ -726,10 +726,10 @@
       resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted';
       resultBox.innerText = '正在批次更新圖文選單中，請稍候...';
 
-      const data = await safeFetch('/api/admin-sync-richmenu', {
+      const data = await safeFetch('/api/admin-line', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ richMenuId })
+        body: JSON.stringify({ action: 'syncRichMenu', richMenuId })
       });
 
       btn.disabled = false;
@@ -780,10 +780,11 @@
       resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted';
       resultBox.innerText = '正在發送 Flex Message 中...';
 
-      const data = await safeFetch('/api/admin-send-message', {
+      const data = await safeFetch('/api/admin-line', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          action: 'sendFlex',
           altText,
           flexContents,
           sendAll,
