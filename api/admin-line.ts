@@ -1,8 +1,120 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import axios from 'axios';
+import crypto from 'crypto';
 import { db } from './firebase';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const ADMIN_LINE_IDS = new Set([
+  'U881e26d187dfd0b8da51094852484303',
+]);
+
+function getAdminTokenSecret(): string {
+  return (
+    process.env.LIFF_ADMIN_SECRET ||
+    process.env.LINE_ACCESS_TOKEN ||
+    'smartedu-dev-secret-change-me'
+  );
+}
+
+function signAdminToken(userId: string, ttlSeconds = 60 * 60 * 6): string {
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const payload = Buffer.from(
+    JSON.stringify({ sub: userId, role: 'admin', exp })
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getAdminTokenSecret())
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifyAdminToken(token?: string): { valid: boolean; userId?: string } {
+  if (!token || typeof token !== 'string') return { valid: false };
+  const parts = token.split('.');
+  if (parts.length !== 2) return { valid: false };
+  const [payload, sig] = parts;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getAdminTokenSecret())
+    .update(payload)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return { valid: false };
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!parsed?.sub || !ADMIN_LINE_IDS.has(String(parsed.sub))) return { valid: false };
+    if (typeof parsed.exp !== 'number' || parsed.exp < Math.floor(Date.now() / 1000)) {
+      return { valid: false };
+    }
+    return { valid: true, userId: String(parsed.sub) };
+  } catch {
+    return { valid: false };
+  }
+}
+
+function extractAdminToken(req: VercelRequest): string | undefined {
+  const headerToken = req.headers['x-liff-admin-token'];
+  if (typeof headerToken === 'string' && headerToken.trim()) {
+    return headerToken.trim();
+  }
+  const bodyToken = (req.body as { adminToken?: string } | undefined)?.adminToken;
+  if (typeof bodyToken === 'string' && bodyToken.trim()) {
+    return bodyToken.trim();
+  }
+  return undefined;
+}
+
+async function handleVerifyLiffAdmin(req: VercelRequest, res: VercelResponse) {
+  const { idToken } = (req.body || {}) as { idToken?: string };
+  if (!idToken || typeof idToken !== 'string') {
+    return res.status(400).json({ success: false, message: '缺少 LIFF idToken' });
+  }
+
+  const clientId = process.env.LINE_LOGIN_CHANNEL_ID;
+  if (!clientId) {
+    return res.status(500).json({ success: false, message: '缺少 LINE_LOGIN_CHANNEL_ID 環境變數' });
+  }
+
+  try {
+    const params = new URLSearchParams();
+    params.append('id_token', idToken);
+    params.append('client_id', clientId);
+
+    const verifyRes = await axios.post(
+      'https://api.line.me/oauth2/v2.1/verify',
+      params.toString(),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+    );
+
+    const sub = String(verifyRes.data?.sub || '').trim();
+    const aud = String(verifyRes.data?.aud || '').trim();
+
+    if (aud !== clientId) {
+      return res.status(401).json({ success: false, message: 'idToken audience 不符' });
+    }
+    if (!ADMIN_LINE_IDS.has(sub)) {
+      return res.status(403).json({ success: false, message: '此 LINE 帳號不在管理員白名單中' });
+    }
+
+    const adminToken = signAdminToken(sub);
+    return res.status(200).json({
+      success: true,
+      userId: sub,
+      adminToken,
+    });
+  } catch (error: any) {
+    return res.status(401).json({
+      success: false,
+      message: error?.response?.data?.error_description || error?.message || 'LIFF idToken 驗證失敗',
+    });
+  }
+}
 
 async function linkRichMenuBatch(
   richMenuId: string,
@@ -387,12 +499,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ success: false, message: 'Method Not Allowed' });
   }
 
+  const { action } = (req.body || {}) as { action?: string };
+
+  if (action === 'verifyLiffAdmin') {
+    return handleVerifyLiffAdmin(req, res);
+  }
+
   const token = process.env.LINE_ACCESS_TOKEN;
   if (!token) {
     return res.status(500).json({ success: false, message: '缺少 LINE_ACCESS_TOKEN 環境變數' });
   }
 
-  const { action } = (req.body || {}) as { action?: string };
+  // 若帶了 x-liff-admin-token，先做嚴格驗證；未帶則維持向後相容（若要強制鎖定所有 action 可改為未帶即 401）
+  const adminToken = extractAdminToken(req);
+  if (adminToken) {
+    const authCheck = verifyAdminToken(adminToken);
+    if (!authCheck.valid) {
+      return res.status(401).json({ success: false, message: 'LIFF 管理員 Token 無效或已過期' });
+    }
+  }
 
   if (action === 'previewRichMenu') {
     return handlePreviewRichMenu(req, res, token);
