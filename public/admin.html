@@ -267,7 +267,7 @@
               </div>
               <div>
                 <h2 class="font-serif italic text-2xl text-textMain">廣播訊息專區（JSON Flex Message）</h2>
-                <p class="text-xs text-textMuted font-bold">先選對象模式：所有人、依身分組、特定人選（含頭像顯示）</p>
+                <p class="text-xs text-textMuted font-bold">先選對象模式：所有人、依身分組、特定人選（含頭像）；亦支援 LIFF 轉發至班群</p>
               </div>
             </div>
             <div class="flex gap-2">
@@ -370,14 +370,27 @@
             ></textarea>
           </div>
 
-          <button
-            id="btnSendFlexMessage"
-            onclick="sendFlexBroadcast()"
-            class="btn-primary w-full py-4 text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2"
-          >
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>立即發送 JSON Flex Message</span>
-          </button>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button
+              id="btnSendFlexMessage"
+              type="button"
+              onclick="sendFlexBroadcast()"
+              class="btn-primary w-full py-4 text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>立即發送 JSON Flex Message</span>
+            </button>
+
+            <button
+              id="btnShareFlexToGroup"
+              type="button"
+              onclick="shareFlexToGroup()"
+              class="w-full py-4 px-5 rounded-[14px] text-sm font-bold tracking-wider bg-accentSage text-white hover:opacity-95 transition-all flex items-center justify-center gap-2 shadow-sm"
+            >
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>轉發到班群（LIFF 分享）</span>
+            </button>
+          </div>
 
           <div id="flexSendResult" class="hidden text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white"></div>
         </section>
@@ -544,12 +557,26 @@
     const ADMIN_WHITELIST = ['terrylie0215@gmail.com'];
     var GAS_URL = "https://script.google.com/macros/s/AKfycbygibovMu_M60vb67idUpFTibjBGSQknsm6XOyx-_wY7WXZGfDMeKuopLjfdysVEAuS/exec";
 
+    // 若有設定 LIFF ID，可在此填入或於外層注入 window.SMARTEDU_LIFF_ID
+    const LIFF_ID = window.SMARTEDU_LIFF_ID || '';
+    let liffReady = false;
+
     Chart.defaults.font.family = '"Instrument Sans", "Noto Sans TC", sans-serif';
     let filesChartInstance = null;
     let typeChartInstance = null;
 
     let selectedMsgGroups = new Set();
     let selectedMsgSeats = new Set();
+
+    async function initAdminLiff() {
+      if (!LIFF_ID || typeof liff === 'undefined' || liffReady) return;
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        liffReady = true;
+      } catch (err) {
+        console.warn('LIFF 初始化略過或失敗：', err);
+      }
+    }
 
     fetch('/api/config').then(res => res.json()).then(config => {
       if (!firebase.apps.length) firebase.initializeApp(config);
@@ -561,6 +588,7 @@
           auth.signOut().then(() => { window.location.href = '/login.html'; });
         } else {
           document.getElementById('mainContent').classList.add('ready');
+          initAdminLiff();
           switchTab('tab-analysis');
         }
       });
@@ -739,6 +767,20 @@
     }
 
     // ================= 廣播訊息專區邏輯 =================
+    function setFlexResult(type, message) {
+      const resultBox = document.getElementById('flexSendResult');
+      if (!resultBox) return;
+      resultBox.classList.remove('hidden');
+      if (type === 'ok') {
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage whitespace-pre-line';
+      } else if (type === 'err') {
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra whitespace-pre-line';
+      } else {
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted whitespace-pre-line';
+      }
+      resultBox.innerText = message;
+    }
+
     function renderMessagingControls() {
       const boundCount = Object.values(globalStudents).filter(
         (stu) => stu && typeof stu === 'object' && stu.lineId
@@ -899,7 +941,6 @@
       const rawJson = (document.getElementById('flexJsonInput')?.value || '').trim();
       const altText = (document.getElementById('flexAltText')?.value || '').trim();
       const sendAll = !!document.getElementById('chkSendToAll')?.checked;
-      const resultBox = document.getElementById('flexSendResult');
       const btn = document.getElementById('btnSendFlexMessage');
 
       if (!rawJson) {
@@ -927,9 +968,7 @@
 
       btn.disabled = true;
       btn.classList.add('opacity-60');
-      resultBox.classList.remove('hidden');
-      resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted';
-      resultBox.innerText = '正在發送 Flex Message 中...';
+      setFlexResult('info', '正在發送 Flex Message 中...');
 
       const data = await safeFetch('/api/admin-line', {
         method: 'POST',
@@ -948,12 +987,78 @@
       btn.classList.remove('opacity-60');
 
       if (data.success) {
-        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage';
-        resultBox.innerText = `✅ 發送成功！共送達 ${data.sentCount} / ${data.targetRecipients} 位對象。`;
+        setFlexResult('ok', `✅ 發送成功！共送達 ${data.sentCount} / ${data.targetRecipients} 位對象。`);
       } else {
-        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra';
         const errDetail = Array.isArray(data.errors) && data.errors.length > 0 ? `\n詳情：${data.errors.join('；')}` : '';
-        resultBox.innerText = `⚠️ 發送完成但有異常（成功 ${data.sentCount || 0}、失敗 ${data.failedCount || 0}）：${data.message || ''}${errDetail}`;
+        setFlexResult('err', `⚠️ 發送完成但有異常（成功 ${data.sentCount || 0}、失敗 ${data.failedCount || 0}）：${data.message || ''}${errDetail}`);
+      }
+    }
+
+    async function shareFlexToGroup() {
+      const rawJson = (document.getElementById('flexJsonInput')?.value || '').trim();
+      const altText = (document.getElementById('flexAltText')?.value || '').trim() || 'SmartEdu 重要通知';
+      const btn = document.getElementById('btnShareFlexToGroup');
+
+      if (!rawJson) {
+        alert('請先輸入 Flex Message JSON');
+        return;
+      }
+
+      let flexContents;
+      try {
+        flexContents = parseFlexContentsFromText(rawJson);
+      } catch (err) {
+        alert('JSON 解析失敗，請檢查語法：' + err.message);
+        return;
+      }
+
+      if (!LIFF_ID) {
+        alert('尚未設定 LIFF ID（請在 admin.html 設定 LIFF_ID 或 window.SMARTEDU_LIFF_ID）。');
+        return;
+      }
+
+      if (typeof liff === 'undefined' || !liffReady) {
+        await initAdminLiff();
+      }
+
+      if (typeof liff === 'undefined' || !liffReady) {
+        alert('尚未完成 LIFF 初始化，請確認 LIFF ID 設定正確。');
+        return;
+      }
+
+      if (!liff.isInClient()) {
+        alert('請在手機或電腦版 LINE 的 LIFF 視窗中開啟此後台，才能使用轉發到班群。');
+        return;
+      }
+
+      if (!liff.isApiAvailable('shareTargetPicker')) {
+        alert('目前 LIFF 版本或權限不支援 shareTargetPicker，請至 LINE Developers 開啟該權限。');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      setFlexResult('info', '正在開啟 LINE 分享對象選擇器...');
+
+      try {
+        const res = await liff.shareTargetPicker([
+          {
+            type: 'flex',
+            altText,
+            contents: flexContents
+          }
+        ]);
+
+        if (res) {
+          setFlexResult('ok', '✅ 已透過 LIFF shareTargetPicker 轉發 Flex Message 至所選班群／聊天室。');
+        } else {
+          setFlexResult('info', '已取消轉發。');
+        }
+      } catch (err) {
+        setFlexResult('err', `❌ 轉發失敗：${err?.message || '未知錯誤'}`);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
       }
     }
 
