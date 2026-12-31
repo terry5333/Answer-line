@@ -17,15 +17,29 @@ function getAdminTokenSecret(): string {
   );
 }
 
+function toBase64Url(input: string | Uint8Array): string {
+  const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
+  return buf
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+function fromBase64Url(input: string): Buffer {
+  const padded = input.replace(/-/g, '+').replace(/_/g, '/');
+  const padLen = (4 - (padded.length % 4)) % 4;
+  return Buffer.from(padded + '='.repeat(padLen), 'base64');
+}
+
 function signAdminToken(userId: string, ttlSeconds = 60 * 60 * 6): string {
   const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
-  const payload = Buffer.from(
-    JSON.stringify({ sub: userId, role: 'admin', exp })
-  ).toString('base64url');
-  const sig = crypto
+  const payload = toBase64Url(JSON.stringify({ sub: userId, role: 'admin', exp }));
+  const sigDigest = crypto
     .createHmac('sha256', getAdminTokenSecret())
     .update(payload)
-    .digest('base64url');
+    .digest();
+  const sig = toBase64Url(new Uint8Array(sigDigest));
   return `${payload}.${sig}`;
 }
 
@@ -35,19 +49,20 @@ export function verifyAdminToken(token?: string): { valid: boolean; userId?: str
   if (parts.length !== 2) return { valid: false };
   const [payload, sig] = parts;
 
-  const expectedSig = crypto
+  const expectedDigest = crypto
     .createHmac('sha256', getAdminTokenSecret())
     .update(payload)
-    .digest('base64url');
+    .digest();
+  const expectedSig = toBase64Url(new Uint8Array(expectedDigest));
 
-  const sigBuf = Buffer.from(sig);
-  const expBuf = Buffer.from(expectedSig);
+  const sigBuf = new Uint8Array(Buffer.from(sig, 'utf8'));
+  const expBuf = new Uint8Array(Buffer.from(expectedSig, 'utf8'));
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return { valid: false };
   }
 
   try {
-    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    const parsed = JSON.parse(fromBase64Url(payload).toString('utf8'));
     if (!parsed?.sub || !ADMIN_LINE_IDS.has(String(parsed.sub))) return { valid: false };
     if (typeof parsed.exp !== 'number' || parsed.exp < Math.floor(Date.now() / 1000)) {
       return { valid: false };
@@ -510,7 +525,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ success: false, message: '缺少 LINE_ACCESS_TOKEN 環境變數' });
   }
 
-  // 若帶了 x-liff-admin-token，先做嚴格驗證；未帶則維持向後相容（若要強制鎖定所有 action 可改為未帶即 401）
   const adminToken = extractAdminToken(req);
   if (adminToken) {
     const authCheck = verifyAdminToken(adminToken);
