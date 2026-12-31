@@ -557,8 +557,8 @@
     const ADMIN_WHITELIST = ['terrylie0215@gmail.com'];
     var GAS_URL = "https://script.google.com/macros/s/AKfycbygibovMu_M60vb67idUpFTibjBGSQknsm6XOyx-_wY7WXZGfDMeKuopLjfdysVEAuS/exec";
 
-    // 若有設定 LIFF ID，可在此填入或於外層注入 window.SMARTEDU_LIFF_ID
-    const LIFF_ID = window.SMARTEDU_LIFF_ID || '';
+    // 已填入你的 LIFF ID；若外層有注入 window.SMARTEDU_LIFF_ID 則優先使用
+    const LIFF_ID = window.SMARTEDU_LIFF_ID || '2010239383-APzByUWh';
     let liffReady = false;
 
     Chart.defaults.font.family = '"Instrument Sans", "Noto Sans TC", sans-serif';
