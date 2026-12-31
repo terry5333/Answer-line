@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIFF shareTargetPicker 獨立診斷頁</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f7f9;
+      color: #1f2937;
+    }
+    .card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      color: #4b5563;
+    }
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #06c755; color: #fff; }
+    .btn-secondary { background: #111827; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    pre {
+      margin-top: 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>LIFF shareTargetPicker 獨立測試頁</h1>
+
+    <label for="liffIdInput">LIFF ID</label>
+    <input id="liffIdInput" value="2010239383-APzByUWh" />
+
+    <label for="altTextInput">altText</label>
+    <input id="altTextInput" value="SmartEdu 測試轉發" />
+
+    <label for="flexInput">Flex Contents JSON (bubble / carousel)</label>
+    <textarea id="flexInput" rows="7">{
+  "type": "bubble",
+  "body": {
+    "type": "box",
+    "layout": "vertical",
+    "contents": [
+      { "type": "text", "text": "獨立頁測試", "weight": "bold", "size": "lg" },
+      { "type": "text", "text": "測試 shareTargetPicker 是否可用", "size": "sm", "color": "#666666", "margin": "md", "wrap": true }
+    ]
+  }
+}</textarea>
+
+    <div class="row">
+      <button class="btn-secondary" onclick="runInit(true)">Init + Login</button>
+      <button class="btn-primary" onclick="runShare()">測試 shareTargetPicker</button>
+      <button class="btn-light" onclick="refreshDiag()">重新讀取狀態</button>
+      <button class="btn-light" onclick="runLogout()">Logout</button>
+    </div>
+
+    <pre id="logBox">等待初始化...</pre>
+  </div>
+
+  <script>
+    let initialized = false;
+
+    function log(title, payload) {
+      const box = document.getElementById('logBox');
+      const time = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+      const text = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+      box.textContent = `[${time}] ${title}\n${text}`;
+      console.log(title, payload);
+    }
+
+    function getDiag() {
+      const hasLiff = typeof liff !== 'undefined';
+      const ctx = hasLiff && typeof liff.getContext === 'function' ? liff.getContext() : null;
+      let decoded = null;
+      if (hasLiff && typeof liff.isLoggedIn === 'function' && liff.isLoggedIn() && typeof liff.getDecodedIDToken === 'function') {
+        decoded = liff.getDecodedIDToken();
+      }
+      return {
+        liffId: document.getElementById('liffIdInput').value.trim(),
+        hasLiff,
+        initialized,
+        isInClient: hasLiff ? liff.isInClient() : false,
+        isLoggedIn: hasLiff ? liff.isLoggedIn() : false,
+        os: hasLiff ? liff.getOS() : null,
+        sdkVersion: hasLiff && typeof liff.getVersion === 'function' ? liff.getVersion() : null,
+        lineVersion: hasLiff && typeof liff.getLineVersion === 'function' ? liff.getLineVersion() : null,
+        context: ctx,
+        shareTargetPickerAvailable: hasLiff ? liff.isApiAvailable('shareTargetPicker') : false,
+        idTokenSub: decoded?.sub || null,
+        href: window.location.href
+      };
+    }
+
+    async function runInit(forceLogin = false) {
+      const liffId = document.getElementById('liffIdInput').value.trim();
+      if (!liffId) return log('錯誤', '請輸入 LIFF ID');
+      if (typeof liff === 'undefined') return log('錯誤', 'LIFF SDK 未載入');
+
+      try {
+        await liff.init({ liffId });
+        initialized = true;
+        if (forceLogin && !liff.isLoggedIn()) {
+          liff.login({ redirectUri: window.location.href });
+          return;
+        }
+        log('Init 完成', getDiag());
+      } catch (err) {
+        log('Init 失敗', {
+          name: err?.name,
+          code: err?.code,
+          message: err?.message || String(err),
+          cause: err?.cause || null,
+          diag: getDiag()
+        });
+      }
+    }
+
+    function refreshDiag() {
+      log('目前狀態', getDiag());
+    }
+
+    function runLogout() {
+      if (typeof liff === 'undefined' || !initialized) return;
+      liff.logout();
+      window.location.reload();
+    }
+
+    async function runShare() {
+      if (!initialized) {
+        await runInit(false);
+      }
+      const diag = getDiag();
+      if (!diag.hasLiff || !diag.initialized) {
+        return log('無法分享', diag);
+      }
+      if (!diag.isLoggedIn) {
+        liff.login({ redirectUri: window.location.href });
+        return;
+      }
+
+      let contents;
+      try {
+        const parsed = JSON.parse(document.getElementById('flexInput').value);
+        contents = parsed?.type === 'flex' && parsed?.contents ? parsed.contents : parsed;
+      } catch (err) {
+        return log('JSON 解析失敗', err.message);
+      }
+
+      const altText = document.getElementById('altTextInput').value.trim() || 'SmartEdu 測試轉發';
+
+      try {
+        const res = await liff.shareTargetPicker([
+          { type: 'flex', altText, contents }
+        ]);
+        log('shareTargetPicker 結果', { res, diag: getDiag() });
+      } catch (err) {
+        log('shareTargetPicker 拋出例外', {
+          name: err?.name,
+          code: err?.code,
+          message: err?.message || String(err),
+          cause: err?.cause || null,
+          diag: getDiag()
+        });
+      }
+    }
+
+    window.addEventListener('load', () => {
+      runInit(false);
+    });
+  </script>
+</body>
+</html>
