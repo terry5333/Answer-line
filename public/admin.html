@@ -1668,6 +1668,77 @@
         }
       });
     }
+            <div>
+          <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4"></i> 最近活動紀錄</h4>
+          <div id="modalLogs" class="space-y-2 text-sm text-gray-600"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TOKEN_KEY = 'smartedu_liff_admin_token';
+      const LOOP_GUARD_KEY = 'smartedu_liff_auth_attempted';
+      const ADMIN_WHITELIST = ['terrylie0215@gmail.com'];
+      const LIFF_ID = '2010239383-APzByUWh';
+
+      function kickToLogin(reason) {
+        console.warn('Redirecting to /login.html:', reason);
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.setItem(LOOP_GUARD_KEY, '1');
+        if (window.location.pathname !== '/login.html') {
+          window.location.replace('/login.html');
+        }
+      }
+
+      function unlockAdminUI() {
+        sessionStorage.removeItem(LOOP_GUARD_KEY);
+        const main = document.getElementById('mainContent');
+        if (main) main.classList.add('ready');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        if (typeof initAdminLiff === 'function') {
+          Promise.resolve().then(() => initAdminLiff()).catch(() => {});
+        }
+      }
+
+      // 1. 優先放行已通過後端 verifyLiffAdmin 簽發的 Token
+      const liffToken = sessionStorage.getItem(TOKEN_KEY);
+      if (liffToken && liffToken.includes('.')) {
+        unlockAdminUI();
+        return;
+      }
+
+      // 2. 沒有 LIFF Token 時，再走 Firebase Auth（等狀態回來再決定是否踢回）
+      fetch('/api/config')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((config) => {
+          if (!config || typeof firebase === 'undefined') {
+            kickToLogin('missing config or firebase');
+            return;
+          }
+          if (!firebase.apps.length) firebase.initializeApp(config);
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) kickToLogin('auth timeout');
+          }, 4000);
+
+          firebase.auth().onAuthStateChanged((user) => {
+            settled = true;
+            clearTimeout(timer);
+            if (user && ADMIN_WHITELIST.includes(user.email)) {
+              unlockAdminUI();
+            } else {
+              kickToLogin('not authenticated');
+            }
+          });
+        })
+        .catch(() => kickToLogin('config fetch failed'));
+    })();
+  </script>
+</body>
+</html>
+
   </script>
 </body>
 </html>
