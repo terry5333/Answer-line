@@ -559,7 +559,6 @@
     const LIFF_LOOP_GUARD_KEY = 'smartedu_liff_auth_attempted';
     var GAS_URL = "https://script.google.com/macros/s/AKfycbygibovMu_M60vb67idUpFTibjBGSQknsm6XOyx-_wY7WXZGfDMeKuopLjfdysVEAuS/exec";
 
-    // 已填入你的 LIFF ID；若外層有注入 window.SMARTEDU_LIFF_ID 則優先使用
     const LIFF_ID = window.SMARTEDU_LIFF_ID || '2010239383-APzByUWh';
     let liffReady = false;
     let adminBooted = false;
@@ -835,11 +834,11 @@
       if (!resultBox) return;
       resultBox.classList.remove('hidden');
       if (type === 'ok') {
-        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage whitespace-pre-line';
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-[#EDF5F1] border border-white text-accentSage whitespace-pre-line font-mono';
       } else if (type === 'err') {
-        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra whitespace-pre-line';
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-red-50 border border-red-100 text-accentTerra whitespace-pre-line font-mono';
       } else {
-        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted whitespace-pre-line';
+        resultBox.className = 'text-xs font-bold p-4 rounded-2xl bg-white/80 border border-white text-textMuted whitespace-pre-line font-mono';
       }
       resultBox.innerText = message;
     }
@@ -1075,27 +1074,61 @@
         return;
       }
 
-      if (!LIFF_ID) {
-        alert('尚未設定 LIFF ID（請在 admin.html 設定 LIFF_ID 或 window.SMARTEDU_LIFF_ID）。');
-        return;
-      }
+      const diag = {
+        liffId: LIFF_ID || '(empty)',
+        hasLiffSdk: typeof liff !== 'undefined',
+        liffReady: !!liffReady,
+        isInClient: false,
+        os: '(unknown)',
+        version: '(unknown)',
+        contextType: '(unknown)',
+        shareApiAvailable: false
+      };
 
-      if (typeof liff === 'undefined' || !liffReady) {
+      if (typeof liff !== 'undefined' && !liffReady) {
         await initAdminLiff();
+        diag.liffReady = !!liffReady;
       }
 
-      if (typeof liff === 'undefined' || !liffReady) {
-        alert('尚未完成 LIFF 初始化，請確認 LIFF ID 設定正確。');
+      if (typeof liff !== 'undefined' && liffReady) {
+        try {
+          diag.isInClient = !!liff.isInClient();
+          diag.os = liff.getOS() || '(unknown)';
+          diag.version = typeof liff.getVersion === 'function' ? liff.getVersion() : '(unknown)';
+          const ctx = typeof liff.getContext === 'function' ? liff.getContext() : null;
+          diag.contextType = ctx?.type || '(none)';
+          diag.shareApiAvailable = !!liff.isApiAvailable('shareTargetPicker');
+        } catch (infoErr) {
+          diag.infoError = infoErr?.message || String(infoErr);
+        }
+      }
+
+      const formatDiag = (extraLines = []) => [
+        `liffId=${diag.liffId}`,
+        `sdk=${diag.hasLiffSdk} | ready=${diag.liffReady} | inClient=${diag.isInClient}`,
+        `os=${diag.os} | ver=${diag.version} | ctx=${diag.contextType}`,
+        `shareTargetPicker=${diag.shareApiAvailable}`,
+        ...extraLines
+      ].join('\n');
+
+      if (!LIFF_ID || !diag.hasLiffSdk || !diag.liffReady) {
+        const msg = formatDiag(['原因：LIFF SDK 未載入或尚未完成初始化']);
+        console.error('[shareFlexToGroup]', msg);
+        setFlexResult('err', `❌ 無法轉發\n${msg}`);
         return;
       }
 
-      if (!liff.isInClient()) {
-        alert('請在手機或電腦版 LINE 的 LIFF 視窗中開啟此後台，才能使用轉發到班群。');
+      if (!diag.isInClient) {
+        const msg = formatDiag(['原因：目前不在 LINE 客戶端內建瀏覽器（isInClient=false）']);
+        console.error('[shareFlexToGroup]', msg);
+        setFlexResult('err', `❌ 無法轉發\n${msg}`);
         return;
       }
 
-      if (!liff.isApiAvailable('shareTargetPicker')) {
-        alert('目前 LIFF 版本或權限不支援 shareTargetPicker，請至 LINE Developers 開啟該權限。');
+      if (!diag.shareApiAvailable) {
+        const msg = formatDiag(['原因：isApiAvailable("shareTargetPicker") 回傳 false']);
+        console.error('[shareFlexToGroup]', msg);
+        setFlexResult('err', `❌ 無法轉發\n${msg}`);
         return;
       }
 
@@ -1118,7 +1151,14 @@
           setFlexResult('info', '已取消轉發。');
         }
       } catch (err) {
-        setFlexResult('err', `❌ 轉發失敗：${err?.message || '未知錯誤'}`);
+        const errDetail = [
+          `code=${err?.code || '(none)'}`,
+          `message=${err?.message || String(err)}`,
+          `cause=${err?.cause ? JSON.stringify(err.cause) : '(none)'}`
+        ].join(' | ');
+        const msg = formatDiag([`例外：${errDetail}`]);
+        console.error('[shareFlexToGroup error]', err, msg);
+        setFlexResult('err', `❌ 轉發失敗\n${msg}`);
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-60');
@@ -1734,3 +1774,4 @@
   </script>
 </body>
 </html>
+```
