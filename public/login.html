@@ -13,6 +13,7 @@
   
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +55,7 @@
     </div>
     <h1 class="font-serif italic text-3xl mb-2 text-textMain">SmartEdu</h1>
     <p class="text-textMuted tracking-wide text-sm uppercase mb-8">Admin Portal Access</p>
+    <p id="liffStatusText" class="text-xs text-textMuted mb-4 hidden">正在驗證 LINE 管理員身分...</p>
     
     <button onclick="signInWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white border border-[#EDE8E0] hover:bg-gray-50 text-textMain font-bold py-4 rounded-[16px] shadow-sm transition-all hover:-translate-y-0.5">
       <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
@@ -66,44 +68,94 @@
     let auth;
     let provider;
 
-    // 🏆 請填寫您的管理員信箱
+    // 🏆 管理員信箱與 LINE User ID 白名單
     const ADMIN_WHITELIST = ['terrylie0215@gmail.com'];
+    const ADMIN_LINE_IDS = ['U881e26d187dfd0b8da51094852484303'];
+    const LIFF_ID = '2010239383-APzByUWh';
 
-    // 網頁載入瞬間，直接向 Vercel 請求金鑰
-    fetch('/api/config')
-      .then(res => {
-        if (!res.ok) throw new Error('API 讀取失敗');
-        return res.json();
-      })
-      .then(config => {
-        if (!firebase.apps.length) firebase.initializeApp(config);
-        auth = firebase.auth();
-        provider = new firebase.auth.GoogleAuthProvider();
+    async function tryLiffAdminBypass() {
+      const statusEl = document.getElementById('liffStatusText');
+      if (typeof liff === 'undefined' || !LIFF_ID) return false;
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isInClient()) return false;
+        if (!liff.isLoggedIn()) {
+          liff.login({ redirectUri: window.location.href });
+          return true;
+        }
 
-        // 監聽是否已經處於登入狀態
-        auth.onAuthStateChanged(function(user) {
-          if (user && ADMIN_WHITELIST.includes(user.email)) {
-            window.location.href = '/admin.html';
-          }
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = '正在驗證 LINE 管理員身分...';
+        }
+
+        const profile = await liff.getProfile();
+        if (!ADMIN_LINE_IDS.includes(profile.userId)) {
+          if (statusEl) statusEl.textContent = '此 LINE 帳號不在管理員白名單中。';
+          return false;
+        }
+
+        const idToken = liff.getIDToken();
+        const res = await fetch('/api/admin-line', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verifyLiffAdmin', idToken })
         });
-      })
-      .catch(err => {
-        console.error(err);
-        alert("系統環境變數載入失敗，請確認 Vercel 的 /api/config 部署狀態！");
-      });
+        const data = await res.json().catch(() => ({}));
 
-    // 🏆 終極登入函數：回歸 Popup，避開跨站追蹤封鎖
+        if (res.ok && data.success && data.adminToken) {
+          sessionStorage.setItem('smartedu_liff_admin_token', data.adminToken);
+          window.location.replace('/admin.html');
+          return true;
+        }
+
+        // 若後端尚未實作 verifyLiffAdmin，先保留白名單標記以便排查，但仍需後端放行
+        sessionStorage.setItem('smartedu_liff_user_id', profile.userId);
+        if (statusEl) {
+          statusEl.textContent = '已辨識 LINE 白名單，但後端尚未完成 verifyLiffAdmin 驗證。';
+        }
+        return false;
+      } catch (err) {
+        console.warn('LIFF 驗證略過：', err);
+        return false;
+      }
+    }
+
+    // 網頁載入瞬間，先嘗試 LIFF 白名單放行，再向 Vercel 請求 Firebase 設定
+    tryLiffAdminBypass().then(bypassed => {
+      if (bypassed) return;
+
+      fetch('/api/config')
+        .then(res => {
+          if (!res.ok) throw new Error('API 讀取失敗');
+          return res.json();
+        })
+        .then(config => {
+          if (!firebase.apps.length) firebase.initializeApp(config);
+          auth = firebase.auth();
+          provider = new firebase.auth.GoogleAuthProvider();
+
+          auth.onAuthStateChanged(function(user) {
+            if (user && ADMIN_WHITELIST.includes(user.email)) {
+              window.location.href = '/admin.html';
+            }
+          });
+        })
+        .catch(err => {
+          console.error(err);
+          alert("系統環境變數載入失敗，請確認 Vercel 的 /api/config 部署狀態！");
+        });
+    });
+
     function signInWithGoogle() { 
       if (!auth) return alert('系統初始化中，請稍候...');
       
-      // 防禦 LINE / FB 內建瀏覽器
       var ua = navigator.userAgent || navigator.vendor || window.opera;
       if (ua.indexOf("Line") > -1 || ua.indexOf("FBAN") > -1) {
         alert("⚠️ 系統偵測：您正在使用社群軟體內建瀏覽器！\nGoogle 官方禁止在此環境登入，請點擊右上角「以 Safari/Chrome 開啟」以繼續。");
         return;
       }
 
-      // 呼叫同步彈出視窗
       auth.signInWithPopup(provider)
         .then(function(result) {
           if (ADMIN_WHITELIST.includes(result.user.email)) {
@@ -114,7 +166,6 @@
           }
         })
         .catch(function(err) {
-          // 精準攔截彈出視窗被擋的狀況
           if (err.code === 'auth/popup-blocked') {
             alert("⚠️ 瀏覽器阻擋了登入視窗！\n請允許彈出視窗，或不要在無痕模式下操作。");
           } else {
